@@ -1,0 +1,3 @@
+Build the server image:
+    bitbake symon-server-image                       (MSI, the default)
+    MACHINE=symon-alien bitbake symon-server-image   (Alienware)

@@ -1,0 +1,14 @@
+MACHINE ??= "symon-msi"
+DISTRO ?= "symon"
+PACKAGE_CLASSES ?= "package_ipk"
+
+# Secure Boot signing. Keys stay outside this repo.
+#UKI_SB_KEY = "/path/to/db.key"
+#UKI_SB_CERT = "/path/to/db.crt"
+
+# Login user. Put the password hash here, never in the repo
+# (make one with: openssl passwd -6).
+#IMAGE_CLASSES += "extrausers"
+#EXTRA_USERS_PARAMS = "useradd -p '<hash>' google;"
+
+CONF_VERSION = "2"
