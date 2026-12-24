@@ -8,7 +8,7 @@ manager on the server.
 
 | Path | What it holds |
 |---|---|
-| `meta-symon-distro` | Distro rules (`symon`: systemd, PAM) and `packagegroup-symon-base`, Arch's `base` without pacman |
+| `meta-symon-distro` | Distro rules (`symon`: systemd, PAM, polkit) and `packagegroup-symon-base`, Arch's `base` without pacman |
 | `meta-symon-bsp` | Machines: `symon-msi` (Ryzen 9 7900X, RTX 5070 Ti) and `symon-alien` (i9-10900KF, Radeon R5 340) |
 | `meta-symon` | `symon-server-image`, its package groups, SSH on 22222, xrdp on 28673, build templates |
 | `layers/` | Upstream layers, pinned as submodules |
