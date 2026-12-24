@@ -12,6 +12,7 @@ BBLAYERS ?= " \
   ##OEROOT##/../meta-openembedded/meta-networking \
   ##OEROOT##/../meta-openembedded/meta-filesystems \
   ##OEROOT##/../meta-openembedded/meta-multimedia \
+  ##OEROOT##/../meta-openembedded/meta-perl \
   ##OEROOT##/../meta-qt6 \
   ##OEROOT##/../meta-kf6 \
   ##OEROOT##/../meta-kde \
