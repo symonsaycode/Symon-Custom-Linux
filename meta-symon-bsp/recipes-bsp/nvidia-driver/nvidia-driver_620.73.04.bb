@@ -25,7 +25,7 @@ inherit module
 COMPATIBLE_HOST = "x86_64.*-linux"
 
 # The installer is a shell script with a zstd tarball after it.
-do_unpack[postfuncs] += "nvidia_extract"
+do_unpack[postfuncs] =+ "nvidia_extract"
 nvidia_extract() {
     skip=$(sed -n '1,20s/^skip=//p' ${UNPACKDIR}/${NVIDIA_RUN})
     mkdir -p ${S}
@@ -53,6 +53,9 @@ do_install:append() {
     install -m 0755 ${S}/nvidia-smi ${D}${bindir}/
     # libcuda runs this by its full path to load modules and create /dev nodes.
     install -m 4755 ${S}/nvidia-modprobe ${D}${bindir}/
+    # Both programs start through the standard x86-64 loader path, /lib64, which
+    # Yocto does not have. Without it they fail with "No such file or directory".
+    ln -rs ${D}${base_libdir} ${D}/lib64
 
     install -d ${D}${nonarch_base_libdir}/firmware/nvidia/${PV}
     for fw in ${NVIDIA_FIRMWARE}; do
@@ -63,7 +66,7 @@ do_install:append() {
 }
 
 PACKAGES =+ "${PN}-firmware"
-FILES:${PN} = "${libdir}/lib*.so.* ${bindir} ${nonarch_base_libdir}/udev"
+FILES:${PN} = "${libdir}/lib*.so.* ${bindir} ${nonarch_base_libdir}/udev /lib64"
 FILES:${PN}-firmware = "${nonarch_base_libdir}/firmware"
 RDEPENDS:${PN} += "${PN}-firmware kmod"
 
@@ -72,3 +75,5 @@ INHIBIT_PACKAGE_STRIP = "1"
 INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
 INHIBIT_SYSROOT_STRIP = "1"
 INSANE_SKIP:${PN} = "ldflags"
+# This runs on the GPU's own processor, which is not x86.
+INSANE_SKIP:${PN}-firmware = "arch"
