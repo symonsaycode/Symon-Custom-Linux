@@ -3,13 +3,13 @@ LICENSE = "MIT"
 
 inherit packagegroup
 
-PACKAGES = "${PN}-remote ${PN}-desktop ${PN}-net ${PN}-storage ${PN}-tools"
+PACKAGES = "${PN}-remote ${PN}-desktop ${PN}-net ${PN}-storage ${PN}-tools ${PN}-clients"
 
-RDEPENDS:${PN}-remote = "openssh wireguard-tools xrdp xorgxrdp"
+RDEPENDS:${PN}-remote = "openssh wireguard-tools nftables"
 
 RDEPENDS:${PN}-desktop = " \
-    konsole bluedevil bluez5 pipewire pipewire-alsa pipewire-jack pipewire-pulse \
-    gstreamer1.0-pipewire wireplumber libpulse alsa-utils xdg-utils \
+    xrdp xorgxrdp konsole bluedevil bluez5 pipewire pipewire-alsa pipewire-jack \
+    pipewire-pulse gstreamer1.0-pipewire wireplumber libpulse alsa-utils xdg-utils \
 "
 
 RDEPENDS:${PN}-net = " \
@@ -29,3 +29,5 @@ RDEPENDS:${PN}-tools = " \
     usbutils usbmuxd bolt gpm libfido2 libusb-compat pcsc-lite tpm2-tools tpm2-tss \
     testdisk ddrescue terminus-font-consolefonts git python3 unzip zstd lz4 \
 "
+
+RDEPENDS:${PN}-clients = "python3 python3-openai python3-anthropic"
