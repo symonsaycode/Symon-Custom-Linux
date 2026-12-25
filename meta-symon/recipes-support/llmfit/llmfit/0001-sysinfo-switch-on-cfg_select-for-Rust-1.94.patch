@@ -1,0 +1,23 @@
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 02:30:00 -0500
+Subject: [PATCH] sysinfo: switch on cfg_select for Rust 1.94
+
+sysinfo 0.39 uses cfg_select!, which became part of standard Rust in 1.95.
+Rust 1.94 already has it, but only for code that asks for it.
+
+Upstream-Status: Inappropriate [only for compilers older than sysinfo supports]
+Signed-off-by: Claude <noreply@anthropic.com>
+---
+ src/lib.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -14,6 +14,7 @@
+     doc = "For crate-level documentation, all features need to be enabled."
+ )]
+ #![cfg_attr(feature = "serde", doc = include_str!("../md_doc/serde.md"))]
++#![feature(cfg_select)]
+ #![allow(unknown_lints)]
+ #![deny(missing_docs)]
+ #![deny(rustdoc::broken_intra_doc_links)]
