@@ -10,6 +10,8 @@ PACKAGE_CLASSES ?= "package_ipk"
 #EXTRA_USERS_PARAMS = "useradd -G wheel -p '<hash>' <name>;"
 # extrausers is enabled by the production and dev image recipes only. Remove
 # any old global IMAGE_CLASSES += "extrausers" setting from local.conf.
+# Build dev images and SDKs in a separate build directory and sstate cache
+# without production credentials, including scoped EXTRA_USERS_PARAMS settings.
 # Dev and test images allow passwordless root login: use them only on isolated
 # benches and never deploy them.
 
