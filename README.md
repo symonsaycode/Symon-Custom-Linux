@@ -39,10 +39,10 @@ than these two machines need until `lspci -nnk` from both is checked in.
 |---|---|---|
 | `symon-image-minimal` | any | Bring-up and smoke tests: base system, network, SSH. Root logs in without a password |
 | `symon-image-backend` | `symon-msi` | Production engine. Read-only root filesystem |
-| `symon-image-backend-test` | `symon-msi` | The production image plus root login for automated tests |
+| `symon-image-backend-test` | `symon-msi` | Backend with root login for automated tests, without the named login user |
 | `symon-image-backend-dev` | `symon-msi` | For use with the extensible SDK: writable, root login for `devtool deploy-target`, debugger and profiler |
 | `symon-image-frontend` | `symon-alien` | Production desktop (X11, xrdp) |
-| `symon-image-frontend-test` | `symon-alien` | The production image plus root login for automated tests |
+| `symon-image-frontend-test` | `symon-alien` | Frontend with root login for automated tests, without the named login user |
 | `symon-image-frontend-dev` | `symon-alien` | For use with the extensible SDK |
 
 Backend and frontend images refuse to build for the wrong machine. Yocto's own
@@ -67,6 +67,11 @@ Secure Boot keys and a WireGuard config. Then:
 bitbake symon-image-backend                         # MSI (the default machine)
 MACHINE=symon-alien bitbake symon-image-frontend    # Alienware
 ```
+
+The production and `-dev` recipes enable `extrausers` for `EXTRA_USERS_PARAMS`;
+the `-test` and minimal recipes do not. Remove any older global
+`IMAGE_CLASSES += "extrausers"` line from `local.conf`, since it also affects
+other images, including the initramfs.
 
 Images land in `build/tmp/deploy/images/<machine>/` as `.wic.zst` with a `.wic.bmap`.
 Each one is a whole disk: `bmaptool copy <image>.wic.zst /dev/sdX` replaces
@@ -158,4 +163,6 @@ for the machines come from lane 1.
 The login password hash, the Secure Boot keys and the WireGuard config (it holds a
 private key) are named in `build/conf/local.conf` and read from your own files at
 build time. An image built with them contains them, so keep such images private.
-The SDK installer does not carry any of them.
+The SDK installer does not carry any of them. Image and SDK `.testdata.json`
+sidecars can contain the login password hash; keep build and deployment artifacts
+private too.

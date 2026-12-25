@@ -7,8 +7,9 @@ PACKAGE_CLASSES ?= "package_ipk"
 # Production images need a named login user; without these settings they have
 # no usable login. The wheel group may use sudo. Make the password hash with
 # 'openssl passwd -6' and put a backslash before every $ in it.
-#IMAGE_CLASSES += "extrausers"
 #EXTRA_USERS_PARAMS = "useradd -G wheel -p '<hash>' <name>;"
+# extrausers is enabled by the production and dev image recipes only. Remove
+# any old global IMAGE_CLASSES += "extrausers" setting from local.conf.
 # Dev and test images allow passwordless root login: use them only on isolated
 # benches and never deploy them.
 
