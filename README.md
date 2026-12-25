@@ -23,8 +23,7 @@ access and MinIO storage on its own partition). Upstream layers are never edited
 
 Both machines boot through UEFI: systemd-boot starts one unified kernel image that
 holds the kernel, the initramfs, the kernel command line and the CPU microcode.
-With `UKI_SB_KEY` and `UKI_SB_CERT` set, the boot loader and that image are signed
-for Secure Boot.
+Neither is signed for Secure Boot yet.
 
 The kernel is Yocto's generic PC kernel plus the fragments in
 `meta-symon-bsp/recipes-kernel/linux/files/symon-kmeta`: WireGuard, connection
@@ -99,21 +98,13 @@ cd symon-custom-linux
 TEMPLATECONF=$PWD/meta-symon/conf/templates/default source layers/openembedded-core/oe-init-build-env build
 ```
 
-Edit `build/conf/local.conf` first: it names the login user, and optionally the
-Secure Boot keys and production WireGuard configs scoped to the production
-images. Remove any existing unscoped `SYMON_WIREGUARD_CONF` assignment, since it
-still applies to every image. The config filename becomes the tunnel name. Then:
-
 ```bash
 bitbake symon-image-backend                         # MSI (the default machine)
 MACHINE=symon-alien bitbake symon-image-frontend    # Alienware
 ```
 
-Only the production images and `symon-image-backend-research` create the user in
-`EXTRA_USERS_PARAMS`. The `-dev`, `-test` and minimal images have root without a
-password and never get its hash. Remove any older global
-`IMAGE_CLASSES += "extrausers"` line from `local.conf`, since it also affects
-other images, including the initramfs.
+The `-test`, `-dev` and minimal images have root without a password. The production
+and research images have no login yet, see "Secrets" below.
 
 Images land in `build/tmp/deploy/images/<machine>/` as `.wic.zst` with a `.wic.bmap`.
 Each one is a whole disk: `bmaptool copy <image>.wic.zst /dev/sdX` replaces
@@ -170,10 +161,6 @@ Installed on the build host it finds that folder by its path. For another
 machine, serve the folder over HTTPS with a trusted certificate and set
 `SYMON_SDK_SSTATE` in `local.conf` before building the SDK.
 
-The `sstate-cache` folder can hold the login password hash in its `.siginfo`
-files. Before giving it to anyone else, build the SDK in a second build directory
-with its own `SSTATE_DIR` and no login user in its `local.conf`.
-
 Lane 2, daily development, inside the installed SDK with the `-dev` image running
 on the machine:
 
@@ -199,8 +186,7 @@ Use `pn-symon-image-frontend-dev` for the frontend. Rebuild and boot/deploy that
 updated development image before using `devtool deploy-target`; packages added
 to `IMAGE_INSTALL` bring in their own `RDEPENDS`.
 
-Images built inside the SDK have no login user, are not signed for Secure Boot
-and have no WireGuard config. The images for the machines come from lane 1.
+The images for the machines come from lane 1.
 
 ## Still to write
 
@@ -208,11 +194,9 @@ and have no WireGuard config. The images for the machines come from lane 1.
 - The MinIO server for the frontend (meta-oe only has the MinIO client).
 - SonicDE recipes and Radeon acceleration (mesa `radeonsi`) for the desktop.
 
-## Kept out of this repo
+## Secrets
 
-The login password hash, the Secure Boot keys and the WireGuard configs (which
-hold private keys) are named in `build/conf/local.conf` and read from your own
-files at build time. An image built with them contains them, so keep such images
-private. Keep production WireGuard keys off `-dev` and `-test` images, which
-allow passwordless root SSH; use separate credentials for any bench tunnel. The
-`.testdata.json` file next to an image holds the login password hash too.
+The login, the Secure Boot keys and the WireGuard configs (which hold private keys)
+are not in this repo and never go in `local.conf`. How they get onto a machine is not
+decided yet, so the production images have no login and are not signed. Test with the
+`-test` images in QEMU until then.

@@ -45,18 +45,18 @@ including the KV cache. The reference is `symoneural/symon-long-context-studio`
 - Pair technical terms with a plain-language equivalent. Name the file to edit rather than
   handing over a sed command. Give commands one at a time when Garrett is typing them.
 
-Secrets stay out of the repo and out of chat: login password hash, Secure Boot keys, WireGuard
-config. `local.conf` names them.
+- Passwords, Secure Boot keys and WireGuard configs never go in `local.conf`, in the repo or
+  in chat. How they get onto a machine is not decided: ask, do not invent a way.
+- Images stay small: `/data` defaults to 8 GB, not 64. Do not worry about disks or disk space;
+  Garrett does a lot of testing in QEMU himself before anything is written to a disk.
+- Models come from their remote sources at first (Hugging Face, NVIDIA, llmfit), not copied by hand.
+- The Alienware is the face of the engine: it has to reach the engine on the MSI.
 
 ## Careful
 
-- The MSI is both the build host and the target, and it dual-boots Windows. Writing a `.wic`
-  image erases the whole disk. Have Garrett name the disk before any write; never the Arch or
-  Windows one. On 2026-12-25 the MSI had one disk, `nvme0n1`, with both on it, so Symon needs a
-  second one. The image takes 80 GB, 64 of them for `/data` (`SYMON_DATA_SIZE` in `local.conf`).
+- Do not write an image to any disk and do not plan for one. Garrett starts that step himself.
 - `LICENSE_FLAGS_ACCEPTED += "nvidia-driver nvidia-cuda"` in `local.conf` accepts NVIDIA's
   licenses. That is Garrett's to uncomment.
-- Secure Boot is in use. An unsigned image will not boot with it on (`UKI_SB_KEY`, `UKI_SB_CERT`).
 
 ## State
 
@@ -78,14 +78,14 @@ presets with their real models, Secure Boot and the network card.
 
 ## Left to do
 
-1. Garrett fills in the login user and the Secure Boot keys in `build/conf/local.conf`
-   (`EXTRA_USERS_PARAMS`, `UKI_SB_KEY`, `UKI_SB_CERT`); then `bitbake symon-image-backend` again.
-2. Garrett names the disk. Write `symon-image-backend-test` to it, boot it, copy a preset's model to
-   `/data/models`, and run the tests as described in `README.md` under "Testing".
-3. Check the presets' real models on the card: does the context fit in 16 GB next to nothing else?
-   The numbers come from `symon-long-context-studio`, where a desktop also used the card.
-4. Then the same disk gets `symon-image-backend`. That erases `/data` as well, so copy the models again.
-5. Decisions for Garrett, below. Delete this file in the last commit before the engine PR is merged.
+1. Rebuild the backend images with the smaller `/data`.
+2. Let a machine fetch models from their remote sources. `README.md` still says to copy the
+   folder by hand. Garrett tests this in QEMU; larger models need a larger `SYMON_DATA_SIZE`.
+3. Let the Alienware reach TabbyAPI, with an API key and for that machine only. Show Garrett the
+   plan first.
+4. The presets with their real models, once Garrett says so. The numbers come from
+   `symon-long-context-studio`.
+5. Delete this file in the last commit before the engine PR is merged.
 
 ## Findings that save time
 
@@ -156,13 +156,9 @@ presets with their real models, Secure Boot and the network card.
 - Which toolchain builds the Windows apps: MinGW, Swift for Windows, or Microsoft's SDK?
   "Darwin SDK" is taken to mean Swift 6.4, xtool and `darwin.artifactbundle`. Neither SDK is
   written yet, and neither blocks the engine.
-- How models get onto `/data`: `scp` over the network after the first boot, or copied onto the data
-  partition from Arch before it. The folder belongs to root.
-- Whether the Alienware may use the engine. It only answers on the MSI itself; `README.md` says how
-  to open it to the WireGuard address.
-- Wi-Fi on the MSI: the card (WCN785x) needs the `ath12k` driver, which the kernel does not switch on.
-  The network cable works (RTL8126, `r8169`). Without Wi-Fi the firmware, 1.9 GB of the image's
-  5.4 GB, can shrink to the few files the MSI needs. The Alienware's `lspci -nnk` is still missing.
+- Wi-Fi on the MSI is undecided. Leave it alone; the network cable's driver is in the image.
+- Where the login, the Secure Boot keys and the WireGuard configs come from, now that they never
+  go in `local.conf`.
 - Whether the research image needs `datasets`. `sc_measure.py`, the first step of making an
   SCP model, does not start without it.
 - Whether to merge PR #1.
