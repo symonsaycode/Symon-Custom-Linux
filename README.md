@@ -109,8 +109,9 @@ bitbake symon-image-backend                         # MSI (the default machine)
 MACHINE=symon-alien bitbake symon-image-frontend    # Alienware
 ```
 
-Only the production recipes create the user in `EXTRA_USERS_PARAMS`. The `-dev`,
-`-test` and minimal images have root without a password and never get its hash. Remove any older global
+Only the production images and `symon-image-backend-research` create the user in
+`EXTRA_USERS_PARAMS`. The `-dev`, `-test` and minimal images have root without a
+password and never get its hash. Remove any older global
 `IMAGE_CLASSES += "extrausers"` line from `local.conf`, since it also affects
 other images, including the initramfs.
 
