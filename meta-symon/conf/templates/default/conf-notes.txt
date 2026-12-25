@@ -1,4 +1,3 @@
-For production images, set the login user in conf/local.conf first.
 Pick the machine with MACHINE= (symon-msi is the default):
 
     symon-image-minimal          any machine, including qemux86-64

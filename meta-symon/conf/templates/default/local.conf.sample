@@ -2,41 +2,17 @@ MACHINE ??= "symon-msi"
 DISTRO ?= "symon"
 PACKAGE_CLASSES ?= "package_ipk"
 
-# Everything below stays on this computer and out of the repo.
-
-# Production images need a named login user; without these settings they have
-# no usable login. The wheel group may use sudo. Make the password hash with
-# 'openssl passwd -6' and put a backslash before every $ in it.
-#EXTRA_USERS_PARAMS = "useradd -G wheel -p '<hash>' <name>;"
-# Only the production images create this user; dev and test images have root
-# without a password, so the hash stays off them. Remove
-# any old global IMAGE_CLASSES += "extrausers" setting from local.conf.
-# Dev and test images allow passwordless root login: use them only on isolated
-# benches and never deploy them.
-
-# Secure Boot: sign the boot loader and the unified kernel image with the keys
-# enrolled on the target machine. sbctl keeps them in /var/lib/sbctl/keys/db
-# (db.key and db.pem); copy them somewhere only you can read.
-#UKI_SB_KEY = "/path/to/db.key"
-#UKI_SB_CERT = "/path/to/db.pem"
-
-# Production WireGuard tunnels. Scope each config to its production image;
-# never reuse these keys for -dev or -test images, which allow passwordless
-# root SSH. If a bench tunnel is needed, use separate bench credentials.
-# The config filename becomes the tunnel name. Remove any existing unscoped
-# SYMON_WIREGUARD_CONF assignment; it still applies to every image.
-#SYMON_WIREGUARD_CONF:pn-symon-image-backend = "/path/to/wg_backend.conf"
-#SYMON_WIREGUARD_CONF:pn-symon-image-frontend = "/path/to/wg_frontend.conf"
+# Settings only. Passwords, Secure Boot keys and WireGuard configs never go in
+# this file.
 
 # The extensible SDK fetches prebuilt results from this build's sstate-cache
 # folder. Installed on another machine it needs that folder's address instead,
-# served over HTTPS with a trusted certificate. Its .siginfo files can hold the
-# login password hash: see README before giving it to anyone else.
+# served over HTTPS with a trusted certificate.
 #SYMON_SDK_SSTATE = "https://<trusted-build-host>/PATH;downloadfilename=PATH"
 
 # Sizes of the data partitions.
-#SYMON_DATA_SIZE = "64G"
-#SYMON_HOME_SIZE = "16G"
-#SYMON_MINIO_SIZE = "64G"
+#SYMON_DATA_SIZE = "8G"
+#SYMON_HOME_SIZE = "4G"
+#SYMON_MINIO_SIZE = "8G"
 
 CONF_VERSION = "2"
