@@ -10,8 +10,9 @@ EFI_PROVIDER = "systemd-boot"
 INITRAMFS_IMAGE ?= "core-image-minimal-initramfs"
 IMAGE_CLASSES:append = "${@'' if d.getVar('PN') == d.getVar('INITRAMFS_IMAGE') else ' uki symon-uki'}"
 UKI_FILENAME = "${IMAGE_BASENAME}.efi"
-# The label is set in files/wic/*.wks.in.
-UKI_CMDLINE = "rootwait root=LABEL=symon-root ${@bb.utils.contains('IMAGE_FEATURES', 'read-only-rootfs', 'ro', '', d)}"
+# The label is set in files/wic/*.wks.in. The initramfs waits this many seconds
+# for the root disk; it ignores the kernel's own "rootwait".
+UKI_CMDLINE = "roottimeout=30 root=LABEL=symon-root ${@bb.utils.contains('IMAGE_FEATURES', 'read-only-rootfs', 'ro', '', d)}"
 WKS_FILE_DEPENDS_BOOTLOADERS:symon-pc = "systemd-boot"
 
 MACHINE_EXTRA_RDEPENDS += "efibootmgr zram"
