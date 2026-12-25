@@ -4,11 +4,13 @@ PACKAGE_CLASSES ?= "package_ipk"
 
 # Everything below stays on this computer and out of the repo.
 
-# Login user for the production and development images: without one, nobody
-# can log in to them. The wheel group may use sudo. Make the password hash with
+# Production images need a named login user; without these settings they have
+# no usable login. The wheel group may use sudo. Make the password hash with
 # 'openssl passwd -6' and put a backslash before every $ in it.
 #IMAGE_CLASSES += "extrausers"
 #EXTRA_USERS_PARAMS = "useradd -G wheel -p '<hash>' <name>;"
+# Dev and test images allow passwordless root login: use them only on isolated
+# benches and never deploy them.
 
 # Secure Boot: sign the boot loader and the unified kernel image with the keys
 # enrolled on the target machine. sbctl keeps them in /var/lib/sbctl/keys/db
@@ -22,8 +24,8 @@ PACKAGE_CLASSES ?= "package_ipk"
 
 # The extensible SDK fetches prebuilt results from this build's sstate-cache
 # folder. Installed on another machine it needs that folder's address instead,
-# for example from 'python3 -m http.server 8000 -d sstate-cache'.
-#SYMON_SDK_SSTATE = "http://<build-host>:8000/PATH;downloadfilename=PATH"
+# served over HTTPS with a trusted certificate.
+#SYMON_SDK_SSTATE = "https://<trusted-build-host>/PATH;downloadfilename=PATH"
 
 # Sizes of the data partitions.
 #SYMON_DATA_SIZE = "64G"

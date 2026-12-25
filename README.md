@@ -113,8 +113,8 @@ installer lands in `build/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
 (`SDK_EXT_TYPE` in the distro): the cross-compiler, `devtool` and these layers,
 with everything else fetched prebuilt from this build's `sstate-cache` folder.
 Installed on the build host it finds that folder by its path. For another
-machine, serve the folder over HTTP and set `SYMON_SDK_SSTATE` in `local.conf`
-before building the SDK.
+machine, serve the folder over HTTPS with a trusted certificate and set
+`SYMON_SDK_SSTATE` in `local.conf` before building the SDK.
 
 Lane 2, daily development, inside the installed SDK with the `-dev` image running
 on the machine:
@@ -127,10 +127,19 @@ devtool deploy-target -P 22222 <recipe> root@<target-ip>
 devtool finish <recipe> <path-to>/meta-symon
 ```
 
-`devtool sdk-install` adds a library to the SDK from the prebuilt results, and
-with `-s` builds one it cannot find. An application names the libraries it needs
-at run time in its recipe's `RDEPENDS`, and an image that gets the application
-gets them with it.
+`devtool sdk-install` adds a library to the SDK's target sysroot from the prebuilt
+results, and with `-s` builds one it cannot find; it does not install packages
+on the target. `devtool deploy-target` copies the recipe's files to the target
+but does not install its `RDEPENDS`. Add required runtime packages to the
+development image before building it, for example in `build/conf/local.conf`:
+
+```
+IMAGE_INSTALL:append:pn-symon-image-backend-dev = " <runtime-package>"
+```
+
+Use `pn-symon-image-frontend-dev` for the frontend. Rebuild and boot/deploy that
+updated development image before using `devtool deploy-target`; packages added
+to `IMAGE_INSTALL` bring in their own `RDEPENDS`.
 
 Images built inside the SDK are not signed for Secure Boot and have no WireGuard
 config, because settings that are file paths are not copied into it. The images
