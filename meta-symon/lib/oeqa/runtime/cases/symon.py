@@ -25,7 +25,8 @@ class SymonTest(OERuntimeTestCase):
         fingerprints = {}
         for line in result.stdout.splitlines():
             fields = line.split()
-            if len(fields) >= 3:
+            # Lines with a # only name the server's version.
+            if len(fields) >= 3 and fields[0] != '#':
                 key_type, encoded_key = fields[1:3]
                 key = base64.b64decode(encoded_key, validate=True)
                 digest = base64.b64encode(hashlib.sha256(key).digest()).decode('ascii').rstrip('=')
