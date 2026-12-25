@@ -78,6 +78,9 @@ other images, including the initramfs.
 Images land in `build/tmp/deploy/images/<machine>/` as `.wic.zst` with a `.wic.bmap`.
 Each one is a whole disk: `bmaptool copy <image>.wic.zst /dev/sdX` replaces
 everything on that disk, so give Symon a disk of its own and never the Windows one.
+Boot with only one disk containing a Symon root filesystem attached: both
+layouts and copies of an image use the same `symon-root` label, so another such
+disk could be mounted as root.
 
 ## Testing
 
@@ -97,6 +100,9 @@ TEST_TARGET_IP = "<machine-ip>:22222"
 TEST_SERVER_IP = "<build-host-ip>"
 ```
 
+Always set `TEST_TARGET_IP` for `simpleremote`: if omitted, the current default
+is `192.168.7.2:22222`, and the tests could connect to or reboot another device.
+
 The tests are Yocto's `ping`, `ssh`, `systemd` and `uki` plus
 `meta-symon/lib/oeqa/runtime/cases/symon.py`: read-only root, the `/data`
 partition and the persistent SSH host keys.
@@ -107,7 +113,19 @@ Images hold only what runs on the machine. Compilers, headers and the libraries
 applications are written against come from Yocto's extensible SDK, in two lanes.
 
 Lane 1, the factory, on the Arch host: build a `-dev` image, the SDK that matches
-it, and the libraries the SDK offers.
+it, and the libraries the SDK offers. In a fresh shell from the checkout root,
+initialize a new, separate build directory:
+
+```bash
+TEMPLATECONF=$PWD/meta-symon/conf/templates/default source layers/openembedded-core/oe-init-build-env build-dev
+```
+
+In `build-dev/conf/local.conf`, set `SSTATE_DIR = "${TOPDIR}/sstate-cache"` and
+leave out production credentials, including all scoped and unscoped
+`EXTRA_USERS_PARAMS`, Secure Boot keys and production WireGuard configs. Check
+other included configuration and environment settings too. Start with an empty
+sstate cache; do not reuse the production cache or mirror, including through
+`SSTATE_MIRRORS` or `SYMON_SDK_SSTATE`. Build in this separate environment:
 
 ```bash
 bitbake symon-image-backend-dev
@@ -116,7 +134,7 @@ bitbake python3-openai python3-anthropic
 ```
 
 Use `symon-image-frontend-dev` with `MACHINE=symon-alien` for the frontend. The
-installer lands in `build/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
+installer lands in `build-dev/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
 (`SDK_EXT_TYPE` in the distro): the cross-compiler, `devtool` and these layers,
 with everything else fetched prebuilt from this build's `sstate-cache` folder.
 Installed on the build host it finds that folder by its path. For another
@@ -142,7 +160,7 @@ devtool finish <recipe> <path-to>/meta-symon
 results, and with `-s` builds one it cannot find; it does not install packages
 on the target. `devtool deploy-target` copies the recipe's files to the target
 but does not install its `RDEPENDS`. Add required runtime packages to the
-development image before building it, for example in `build/conf/local.conf`:
+development image before building it, for example in `build-dev/conf/local.conf`:
 
 ```
 IMAGE_INSTALL:append:pn-symon-image-backend-dev = " <runtime-package>"
@@ -152,9 +170,9 @@ Use `pn-symon-image-frontend-dev` for the frontend. Rebuild and boot/deploy that
 updated development image before using `devtool deploy-target`; packages added
 to `IMAGE_INSTALL` bring in their own `RDEPENDS`.
 
-Images built inside the SDK have no login user, are not signed for Secure Boot
-and have no WireGuard config, because those settings are not copied into it. The images
-for the machines come from lane 1.
+The images for the machines come from lane 1. Do not assume the SDK exporter
+removes every credential-bearing setting: scoped `EXTRA_USERS_PARAMS` assignments
+can be copied into its configuration.
 
 ## Still to write
 
@@ -170,7 +188,8 @@ The login password hash, the Secure Boot keys and the WireGuard configs (which
 hold private keys) are named in `build/conf/local.conf` and read from your own
 files at build time. An image built with them contains them, so keep such images
 private. Keep production WireGuard keys off `-dev` and `-test` images, which
-allow passwordless root SSH; use separate credentials for any bench tunnel. The
-SDK installer does not carry any of them. Image and SDK `.testdata.json`
+allow passwordless root SSH; use separate credentials for any bench tunnel. An
+SDK installer built from a production configuration may carry credentials.
+Image and SDK `.testdata.json`
 sidecars can contain the login password hash; keep build and deployment artifacts
 private too.
