@@ -70,8 +70,8 @@ bitbake symon-image-backend                         # MSI (the default machine)
 MACHINE=symon-alien bitbake symon-image-frontend    # Alienware
 ```
 
-The production and `-dev` recipes enable `extrausers` for `EXTRA_USERS_PARAMS`;
-the `-test` and minimal recipes do not. Remove any older global
+Only the production recipes create the user in `EXTRA_USERS_PARAMS`. The `-dev`,
+`-test` and minimal images have root without a password and never get its hash. Remove any older global
 `IMAGE_CLASSES += "extrausers"` line from `local.conf`, since it also affects
 other images, including the initramfs.
 
@@ -112,19 +112,7 @@ Images hold only what runs on the machine. Compilers, headers and the libraries
 applications are written against come from Yocto's extensible SDK, in two lanes.
 
 Lane 1, the factory, on the Arch host: build a `-dev` image, the SDK that matches
-it, and the libraries the SDK offers. In a fresh shell from the checkout root,
-initialize a new, separate build directory:
-
-```bash
-TEMPLATECONF=$PWD/meta-symon/conf/templates/default source layers/openembedded-core/oe-init-build-env build-dev
-```
-
-In `build-dev/conf/local.conf`, set `SSTATE_DIR = "${TOPDIR}/sstate-cache"` and
-leave out production credentials, including all scoped and unscoped
-`EXTRA_USERS_PARAMS`, Secure Boot keys and production WireGuard configs. Check
-included configuration and environment settings too. Start with an empty sstate
-cache; do not reuse the production cache or mirror, including through
-`SSTATE_MIRRORS` or `SYMON_SDK_SSTATE`. Build in this separate environment:
+it, and the libraries the SDK offers.
 
 ```bash
 bitbake symon-image-backend-dev
@@ -133,7 +121,7 @@ bitbake python3-openai python3-anthropic
 ```
 
 Use `symon-image-frontend-dev` with `MACHINE=symon-alien` for the frontend. The
-installer lands in `build-dev/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
+installer lands in `build/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
 (`SDK_EXT_TYPE` in the distro): the cross-compiler, `devtool` and these layers,
 with everything else fetched prebuilt from this build's `sstate-cache` folder.
 Installed on the build host it finds that folder by its path. For another
@@ -141,8 +129,8 @@ machine, serve the folder over HTTPS with a trusted certificate and set
 `SYMON_SDK_SSTATE` in `local.conf` before building the SDK.
 
 The `sstate-cache` folder can hold the login password hash in its `.siginfo`
-files. Never share a production cache with SDK users; use the separate
-credential-free cache described above.
+files. Before giving it to anyone else, build the SDK in a second build directory
+with its own `SSTATE_DIR` and no login user in its `local.conf`.
 
 Lane 2, daily development, inside the installed SDK with the `-dev` image running
 on the machine:
