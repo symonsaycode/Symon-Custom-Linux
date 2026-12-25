@@ -3,14 +3,11 @@ LICENSE = "MIT"
 
 inherit packagegroup
 
-PACKAGES = "${PN}-remote ${PN}-desktop ${PN}-net ${PN}-storage ${PN}-tools"
+# Building any image builds what every list in this recipe names, whether the
+# image uses the list or not. So the desktop has a recipe of its own.
+PACKAGES = "${PN}-remote ${PN}-net ${PN}-storage ${PN}-tools"
 
 RDEPENDS:${PN}-remote = "openssh wireguard-tools nftables"
-
-RDEPENDS:${PN}-desktop = " \
-    xrdp xorgxrdp konsole bluedevil bluez5 pipewire pipewire-alsa pipewire-jack \
-    pipewire-pulse gstreamer1.0-pipewire wireplumber libpulse alsa-utils xdg-utils \
-"
 
 RDEPENDS:${PN}-net = " \
     networkmanager wpa-supplicant iw wireless-regdb ethtool bind-utils dnsmasq \
