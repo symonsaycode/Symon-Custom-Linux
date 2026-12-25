@@ -5,6 +5,8 @@ LICENSE = "MIT"
 
 inherit symon-image
 
+IMAGE_CLASSES:append:pn-symon-image-frontend = " extrausers"
+
 COMPATIBLE_MACHINE = "symon-alien"
 
 IMAGE_FEATURES:remove = "package-management"

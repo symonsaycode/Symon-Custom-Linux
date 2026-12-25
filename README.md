@@ -39,10 +39,10 @@ than these two machines need until `lspci -nnk` from both is checked in.
 |---|---|---|
 | `symon-image-minimal` | any | Bring-up and smoke tests: base system, network, SSH. Root logs in without a password |
 | `symon-image-backend` | `symon-msi` | Production engine. Read-only root filesystem |
-| `symon-image-backend-test` | `symon-msi` | The production image plus root login for automated tests |
+| `symon-image-backend-test` | `symon-msi` | Backend with root login for automated tests, without the named login user |
 | `symon-image-backend-dev` | `symon-msi` | For use with the extensible SDK: writable, root login for `devtool deploy-target`, debugger and profiler |
 | `symon-image-frontend` | `symon-alien` | Production desktop (X11, xrdp) |
-| `symon-image-frontend-test` | `symon-alien` | The production image plus root login for automated tests |
+| `symon-image-frontend-test` | `symon-alien` | Frontend with root login for automated tests, without the named login user |
 | `symon-image-frontend-dev` | `symon-alien` | For use with the extensible SDK |
 
 Backend and frontend images refuse to build for the wrong machine. Yocto's own
@@ -61,12 +61,19 @@ TEMPLATECONF=$PWD/meta-symon/conf/templates/default source layers/openembedded-c
 ```
 
 Edit `build/conf/local.conf` first: it names the login user, and optionally the
-Secure Boot keys and a WireGuard config. Then:
+Secure Boot keys and production WireGuard configs scoped to the production
+images. Remove any existing unscoped `SYMON_WIREGUARD_CONF` assignment, since it
+still applies to every image. The config filename becomes the tunnel name. Then:
 
 ```bash
 bitbake symon-image-backend                         # MSI (the default machine)
 MACHINE=symon-alien bitbake symon-image-frontend    # Alienware
 ```
+
+The production and `-dev` recipes enable `extrausers` for `EXTRA_USERS_PARAMS`;
+the `-test` and minimal recipes do not. Remove any older global
+`IMAGE_CLASSES += "extrausers"` line from `local.conf`, since it also affects
+other images, including the initramfs.
 
 Images land in `build/tmp/deploy/images/<machine>/` as `.wic.zst` with a `.wic.bmap`.
 Each one is a whole disk: `bmaptool copy <image>.wic.zst /dev/sdX` replaces
@@ -113,8 +120,12 @@ installer lands in `build/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
 (`SDK_EXT_TYPE` in the distro): the cross-compiler, `devtool` and these layers,
 with everything else fetched prebuilt from this build's `sstate-cache` folder.
 Installed on the build host it finds that folder by its path. For another
-machine, serve the folder over HTTP and set `SYMON_SDK_SSTATE` in `local.conf`
-before building the SDK.
+machine, serve the folder over HTTPS with a trusted certificate and set
+`SYMON_SDK_SSTATE` in `local.conf` before building the SDK. Restrict mirror
+access to recipients authorized to receive production credentials: `.siginfo`
+files in the shared cache can contain the login password hash, so HTTPS alone
+does not protect it from mirror users. Alternatively, publish a separate cache
+built without production credentials.
 
 Lane 2, daily development, inside the installed SDK with the `-dev` image running
 on the machine:
@@ -127,13 +138,22 @@ devtool deploy-target -P 22222 <recipe> root@<target-ip>
 devtool finish <recipe> <path-to>/meta-symon
 ```
 
-`devtool sdk-install` adds a library to the SDK from the prebuilt results, and
-with `-s` builds one it cannot find. An application names the libraries it needs
-at run time in its recipe's `RDEPENDS`, and an image that gets the application
-gets them with it.
+`devtool sdk-install` adds a library to the SDK's target sysroot from the prebuilt
+results, and with `-s` builds one it cannot find; it does not install packages
+on the target. `devtool deploy-target` copies the recipe's files to the target
+but does not install its `RDEPENDS`. Add required runtime packages to the
+development image before building it, for example in `build/conf/local.conf`:
 
-Images built inside the SDK are not signed for Secure Boot and have no WireGuard
-config, because settings that are file paths are not copied into it. The images
+```
+IMAGE_INSTALL:append:pn-symon-image-backend-dev = " <runtime-package>"
+```
+
+Use `pn-symon-image-frontend-dev` for the frontend. Rebuild and boot/deploy that
+updated development image before using `devtool deploy-target`; packages added
+to `IMAGE_INSTALL` bring in their own `RDEPENDS`.
+
+Images built inside the SDK have no login user, are not signed for Secure Boot
+and have no WireGuard config, because those settings are not copied into it. The images
 for the machines come from lane 1.
 
 ## Still to write
@@ -146,7 +166,11 @@ for the machines come from lane 1.
 
 ## Kept out of this repo
 
-The login password hash, the Secure Boot keys and the WireGuard config (it holds a
-private key) are named in `build/conf/local.conf` and read from your own files at
-build time. An image built with them contains them, so keep such images private.
-The SDK installer carries the password hash line as well.
+The login password hash, the Secure Boot keys and the WireGuard configs (which
+hold private keys) are named in `build/conf/local.conf` and read from your own
+files at build time. An image built with them contains them, so keep such images
+private. Keep production WireGuard keys off `-dev` and `-test` images, which
+allow passwordless root SSH; use separate credentials for any bench tunnel. The
+SDK installer does not carry any of them. Image and SDK `.testdata.json`
+sidecars can contain the login password hash; keep build and deployment artifacts
+private too.

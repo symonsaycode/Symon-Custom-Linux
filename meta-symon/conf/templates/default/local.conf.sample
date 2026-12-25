@@ -4,11 +4,14 @@ PACKAGE_CLASSES ?= "package_ipk"
 
 # Everything below stays on this computer and out of the repo.
 
-# Login user for the production and development images: without one, nobody
-# can log in to them. The wheel group may use sudo. Make the password hash with
+# Production images need a named login user; without these settings they have
+# no usable login. The wheel group may use sudo. Make the password hash with
 # 'openssl passwd -6' and put a backslash before every $ in it.
-#IMAGE_CLASSES += "extrausers"
 #EXTRA_USERS_PARAMS = "useradd -G wheel -p '<hash>' <name>;"
+# extrausers is enabled by the production and dev image recipes only. Remove
+# any old global IMAGE_CLASSES += "extrausers" setting from local.conf.
+# Dev and test images allow passwordless root login: use them only on isolated
+# benches and never deploy them.
 
 # Secure Boot: sign the boot loader and the unified kernel image with the keys
 # enrolled on the target machine. sbctl keeps them in /var/lib/sbctl/keys/db
@@ -16,9 +19,13 @@ PACKAGE_CLASSES ?= "package_ipk"
 #UKI_SB_KEY = "/path/to/db.key"
 #UKI_SB_CERT = "/path/to/db.pem"
 
-# WireGuard tunnel to build in and bring up at boot. The file name becomes the
-# tunnel name.
-#SYMON_WIREGUARD_CONF = "/path/to/wg_client.conf"
+# Production WireGuard tunnels. Scope each config to its production image;
+# never reuse these keys for -dev or -test images, which allow passwordless
+# root SSH. If a bench tunnel is needed, use separate bench credentials.
+# The config filename becomes the tunnel name. Remove any existing unscoped
+# SYMON_WIREGUARD_CONF assignment; it still applies to every image.
+#SYMON_WIREGUARD_CONF:pn-symon-image-backend = "/path/to/wg_backend.conf"
+#SYMON_WIREGUARD_CONF:pn-symon-image-frontend = "/path/to/wg_frontend.conf"
 
 # The backend engine needs NVIDIA's driver and CUDA, which come under NVIDIA's
 # own licenses (the LICENSE file in each download). Uncomment to accept them.
@@ -26,8 +33,11 @@ PACKAGE_CLASSES ?= "package_ipk"
 
 # The extensible SDK fetches prebuilt results from this build's sstate-cache
 # folder. Installed on another machine it needs that folder's address instead,
-# for example from 'python3 -m http.server 8000 -d sstate-cache'.
-#SYMON_SDK_SSTATE = "http://<build-host>:8000/PATH;downloadfilename=PATH"
+# served over HTTPS with a trusted certificate and access restricted to people
+# authorized to receive production credentials: its .siginfo files can contain
+# the login password hash. Alternatively, publish a separate cache built
+# without production credentials.
+#SYMON_SDK_SSTATE = "https://<trusted-build-host>/PATH;downloadfilename=PATH"
 
 # Sizes of the data partitions.
 #SYMON_DATA_SIZE = "64G"
