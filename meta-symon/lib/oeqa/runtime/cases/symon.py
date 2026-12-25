@@ -9,7 +9,7 @@ import time
 
 from oeqa.runtime.case import OERuntimeTestCase
 from oeqa.core.decorator.depends import OETestDepends
-from oeqa.core.decorator.data import skipIfNotInDataVar, skipIfNotMachine
+from oeqa.core.decorator.data import skipIfNotInDataVar, skipIfNotMachine, skipIfQemu
 
 
 class SymonTest(OERuntimeTestCase):
@@ -53,7 +53,7 @@ class SymonTest(OERuntimeTestCase):
         status, output = self.target.run('ls /data/ssh/ssh_host_*_key')
         self.assertEqual(status, 0, output)
 
-    @skipIfNotMachine('symon-alien', 'The reboot key check is a frontend hardware test')
+    @skipIfQemu()
     @OETestDepends(['ssh.SSHTest.test_ssh'])
     def test_ssh_host_key_fingerprints_survive_reboot(self):
         before = self._ssh_host_key_fingerprints()

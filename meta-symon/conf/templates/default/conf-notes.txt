@@ -16,11 +16,11 @@ Pick the machine with MACHINE= (symon-msi is the default):
 Extensible SDK, from a -dev image, and the libraries it offers (development
 happens there, not on images):
 
-    Before running these commands, follow README Lane 1 to initialize a separate
-    build-dev directory and empty sstate cache without production credentials.
-    Do not reuse the production cache or mirrors, including through SSTATE_MIRRORS
-    or SYMON_SDK_SSTATE. Check included configuration and environment settings
-    for credentials, including scoped and unscoped EXTRA_USERS_PARAMS.
+    Before building either -dev image or its SDK, follow README Lane 1 to use
+    a separate build-dev directory and empty sstate cache without production
+    credentials. Do not reuse the production cache or mirrors, including through
+    SSTATE_MIRRORS or SYMON_SDK_SSTATE. Check included configuration and
+    environment settings for credentials, including scoped EXTRA_USERS_PARAMS.
 
     bitbake symon-image-backend-dev
     bitbake symon-image-backend-dev -c populate_sdk_ext

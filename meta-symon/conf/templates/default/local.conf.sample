@@ -10,8 +10,9 @@ PACKAGE_CLASSES ?= "package_ipk"
 #EXTRA_USERS_PARAMS = "useradd -G wheel -p '<hash>' <name>;"
 # extrausers is enabled by the production and dev image recipes only. Remove
 # any old global IMAGE_CLASSES += "extrausers" setting from local.conf.
-# Build dev images and SDKs in a separate build directory and sstate cache
-# without production credentials, including scoped EXTRA_USERS_PARAMS settings.
+# Before building either dev image or its SDK, follow README Lane 1 to use a
+# separate build directory and empty sstate cache without production credentials,
+# including scoped and unscoped EXTRA_USERS_PARAMS; do not reuse production mirrors.
 # Dev and test images allow passwordless root login: use them only on isolated
 # benches and never deploy them.
 
@@ -35,10 +36,8 @@ PACKAGE_CLASSES ?= "package_ipk"
 
 # The extensible SDK fetches prebuilt results from this build's sstate-cache
 # folder. Installed on another machine it needs that folder's address instead,
-# served over HTTPS with a trusted certificate and access restricted to people
-# authorized to receive production credentials: its .siginfo files can contain
-# the login password hash. Alternatively, publish a separate cache built
-# without production credentials.
+# served over HTTPS with a trusted certificate. Its .siginfo files can hold the
+# login password hash: see README before giving it to anyone else.
 #SYMON_SDK_SSTATE = "https://<trusted-build-host>/PATH;downloadfilename=PATH"
 
 # Sizes of the data partitions.

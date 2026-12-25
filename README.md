@@ -100,8 +100,7 @@ TEST_TARGET_IP = "<machine-ip>:22222"
 TEST_SERVER_IP = "<build-host-ip>"
 ```
 
-Always set `TEST_TARGET_IP` for `simpleremote`: if omitted, the current default
-is `192.168.7.2:22222`, and the tests could connect to or reboot another device.
+One test reboots the machine to see that it keeps its SSH host keys.
 
 The tests are Yocto's `ping`, `ssh`, `systemd` and `uki` plus
 `meta-symon/lib/oeqa/runtime/cases/symon.py`: read-only root, the `/data`
@@ -123,8 +122,8 @@ TEMPLATECONF=$PWD/meta-symon/conf/templates/default source layers/openembedded-c
 In `build-dev/conf/local.conf`, set `SSTATE_DIR = "${TOPDIR}/sstate-cache"` and
 leave out production credentials, including all scoped and unscoped
 `EXTRA_USERS_PARAMS`, Secure Boot keys and production WireGuard configs. Check
-other included configuration and environment settings too. Start with an empty
-sstate cache; do not reuse the production cache or mirror, including through
+included configuration and environment settings too. Start with an empty sstate
+cache; do not reuse the production cache or mirror, including through
 `SSTATE_MIRRORS` or `SYMON_SDK_SSTATE`. Build in this separate environment:
 
 ```bash
@@ -139,11 +138,11 @@ installer lands in `build-dev/tmp/deploy/sdk/` as a `.sh` file. It is the small 
 with everything else fetched prebuilt from this build's `sstate-cache` folder.
 Installed on the build host it finds that folder by its path. For another
 machine, serve the folder over HTTPS with a trusted certificate and set
-`SYMON_SDK_SSTATE` in `local.conf` before building the SDK. Restrict mirror
-access to recipients authorized to receive production credentials: `.siginfo`
-files in the shared cache can contain the login password hash, so HTTPS alone
-does not protect it from mirror users. Alternatively, publish a separate cache
-built without production credentials.
+`SYMON_SDK_SSTATE` in `local.conf` before building the SDK.
+
+The `sstate-cache` folder can hold the login password hash in its `.siginfo`
+files. Never share a production cache with SDK users; use the separate
+credential-free cache described above.
 
 Lane 2, daily development, inside the installed SDK with the `-dev` image running
 on the machine:
@@ -160,7 +159,7 @@ devtool finish <recipe> <path-to>/meta-symon
 results, and with `-s` builds one it cannot find; it does not install packages
 on the target. `devtool deploy-target` copies the recipe's files to the target
 but does not install its `RDEPENDS`. Add required runtime packages to the
-development image before building it, for example in `build-dev/conf/local.conf`:
+development image before building it, for example in `build/conf/local.conf`:
 
 ```
 IMAGE_INSTALL:append:pn-symon-image-backend-dev = " <runtime-package>"
@@ -170,9 +169,8 @@ Use `pn-symon-image-frontend-dev` for the frontend. Rebuild and boot/deploy that
 updated development image before using `devtool deploy-target`; packages added
 to `IMAGE_INSTALL` bring in their own `RDEPENDS`.
 
-The images for the machines come from lane 1. Do not assume the SDK exporter
-removes every credential-bearing setting: scoped `EXTRA_USERS_PARAMS` assignments
-can be copied into its configuration.
+Images built inside the SDK have no login user, are not signed for Secure Boot
+and have no WireGuard config. The images for the machines come from lane 1.
 
 ## Still to write
 
@@ -188,8 +186,5 @@ The login password hash, the Secure Boot keys and the WireGuard configs (which
 hold private keys) are named in `build/conf/local.conf` and read from your own
 files at build time. An image built with them contains them, so keep such images
 private. Keep production WireGuard keys off `-dev` and `-test` images, which
-allow passwordless root SSH; use separate credentials for any bench tunnel. An
-SDK installer built from a production configuration may carry credentials.
-Image and SDK `.testdata.json`
-sidecars can contain the login password hash; keep build and deployment artifacts
-private too.
+allow passwordless root SSH; use separate credentials for any bench tunnel. The
+`.testdata.json` file next to an image holds the login password hash too.
