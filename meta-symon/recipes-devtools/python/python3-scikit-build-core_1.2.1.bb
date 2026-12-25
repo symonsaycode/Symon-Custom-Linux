@@ -18,6 +18,12 @@ SRC_URI += " \
 "
 SRC_URI[sha256sum] = "551b512ec95dcaf83d9b7cbdbf75f3c48a32f957a0c276a278acbe026c1639d3"
 
+# Example projects, only for the command that starts a new one. Their folders are
+# named "${module}", which bitbake takes for a variable of its own.
+do_install:append() {
+    rm -r ${D}${PYTHON_SITEPACKAGES_DIR}/scikit_build_core/resources/templates
+}
+
 RDEPENDS:${PN} = "python3-packaging python3-pathspec"
 
 BBCLASSEXTEND = "native nativesdk"
