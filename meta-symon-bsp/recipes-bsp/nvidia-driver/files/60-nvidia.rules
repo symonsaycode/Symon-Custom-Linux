@@ -1,0 +1,5 @@
+# CUDA needs /dev/nvidiactl, /dev/nvidia0 and /dev/nvidia-uvm. The driver does
+# not create them, so do it as soon as it takes the card: once for the card
+# itself, once to load nvidia-uvm and create its nodes.
+ACTION=="add|bind", SUBSYSTEM=="pci", DRIVER=="nvidia", ATTR{class}=="0x03*", \
+    RUN+="/usr/bin/nvidia-modprobe -c 0", RUN+="/usr/bin/nvidia-modprobe -u -c 0"

@@ -20,6 +20,10 @@ PACKAGE_CLASSES ?= "package_ipk"
 # tunnel name.
 #SYMON_WIREGUARD_CONF = "/path/to/wg_client.conf"
 
+# The backend engine needs NVIDIA's driver and CUDA, which come under NVIDIA's
+# own licenses (the LICENSE file in each download). Uncomment to accept them.
+#LICENSE_FLAGS_ACCEPTED += "nvidia-driver nvidia-cuda"
+
 # The extensible SDK fetches prebuilt results from this build's sstate-cache
 # folder. Installed on another machine it needs that folder's address instead,
 # for example from 'python3 -m http.server 8000 -d sstate-cache'.
