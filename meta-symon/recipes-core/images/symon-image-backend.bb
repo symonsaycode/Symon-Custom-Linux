@@ -17,4 +17,5 @@ IMAGE_INSTALL:append = " \
     packagegroup-symon-net \
     packagegroup-symon-storage \
     packagegroup-symon-tools \
+    symon-tabbyapi \
 "

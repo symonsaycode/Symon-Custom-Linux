@@ -1,0 +1,25 @@
+# TabbyAPI settings for the "@NAME@" preset, sized for a card with 16 GB.
+# The model folder has to be in /data/models.
+network:
+  host: 127.0.0.1
+  port: 5000
+  web_ui: false
+  disable_fetch_requests: true
+logging:
+  log_auth_keys: false
+  log_timestamps: false
+model:
+  model_dir: /data/models
+  model_name: "@MODEL@"
+  served_model_name: symon
+  backend: exllamav3
+  max_seq_len: @CONTEXT@
+  cache_size: @CONTEXT@
+  cache_mode: "@BITS@,@BITS@"
+  max_batch_size: 2
+  warmup: true
+  use_generation_config: true
+draft_model:
+  draft_mode: @DRAFT@
+memory:
+  sysmem_kv_cache: 4096
