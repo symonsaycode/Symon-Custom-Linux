@@ -141,8 +141,8 @@ Use `pn-symon-image-frontend-dev` for the frontend. Rebuild and boot/deploy that
 updated development image before using `devtool deploy-target`; packages added
 to `IMAGE_INSTALL` bring in their own `RDEPENDS`.
 
-Images built inside the SDK are not signed for Secure Boot and have no WireGuard
-config, because settings that are file paths are not copied into it. The images
+Images built inside the SDK have no login user, are not signed for Secure Boot
+and have no WireGuard config, because those settings are not copied into it. The images
 for the machines come from lane 1.
 
 ## Still to write
@@ -158,4 +158,4 @@ for the machines come from lane 1.
 The login password hash, the Secure Boot keys and the WireGuard config (it holds a
 private key) are named in `build/conf/local.conf` and read from your own files at
 build time. An image built with them contains them, so keep such images private.
-The SDK installer carries the password hash line as well.
+The SDK installer does not carry any of them.

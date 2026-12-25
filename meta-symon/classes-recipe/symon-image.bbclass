@@ -15,11 +15,11 @@ SYMON_WIREGUARD_CONF ?= ""
 
 install_wireguard_conf() {
     if [ -n "${SYMON_WIREGUARD_CONF}" ] && [ -e ${IMAGE_ROOTFS}${systemd_system_unitdir}/wg-quick@.service ]; then
-        tunnel=$(basename ${SYMON_WIREGUARD_CONF} .conf)
-        install -D -m 0600 ${SYMON_WIREGUARD_CONF} ${IMAGE_ROOTFS}${sysconfdir}/wireguard/$tunnel.conf
+        tunnel=$(basename "${SYMON_WIREGUARD_CONF}" .conf)
+        install -D -m 0600 "${SYMON_WIREGUARD_CONF}" "${IMAGE_ROOTFS}${sysconfdir}/wireguard/$tunnel.conf"
         install -d ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/multi-user.target.wants
         ln -sf ${systemd_system_unitdir}/wg-quick@.service \
-            ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/multi-user.target.wants/wg-quick@$tunnel.service
+            "${IMAGE_ROOTFS}${sysconfdir}/systemd/system/multi-user.target.wants/wg-quick@$tunnel.service"
     fi
 }
 ROOTFS_POSTPROCESS_COMMAND += "install_wireguard_conf"
