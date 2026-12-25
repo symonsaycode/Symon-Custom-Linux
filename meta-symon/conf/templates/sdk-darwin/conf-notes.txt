@@ -1,8 +1,0 @@
-This build directory only makes the SDK that runs on macOS:
-
-    bitbake symon-image-backend-dev -c populate_sdk
-    MACHINE=symon-alien bitbake symon-image-frontend-dev -c populate_sdk
-
-meta-darwin patches the compilers, so nothing here is shared with the normal
-build directory. It downloads Apple's macOS SDK, which is covered by the Xcode
-license: https://www.apple.com/legal/sla/docs/xcode.pdf

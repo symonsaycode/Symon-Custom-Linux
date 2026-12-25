@@ -40,10 +40,10 @@ than these two machines need until `lspci -nnk` from both is checked in.
 | `symon-image-minimal` | any | Bring-up and smoke tests: base system, network, SSH. Root logs in without a password |
 | `symon-image-backend` | `symon-msi` | Production engine. Read-only root filesystem |
 | `symon-image-backend-test` | `symon-msi` | The production image plus root login for automated tests |
-| `symon-image-backend-dev` | `symon-msi` | Development: writable, compilers, debuggers, profilers, headers, client libraries |
-| `symon-image-frontend` | `symon-alien` | Production desktop (X11, xrdp) with the client libraries |
+| `symon-image-backend-dev` | `symon-msi` | For use with the extensible SDK: writable, root login for `devtool deploy-target`, debugger and profiler |
+| `symon-image-frontend` | `symon-alien` | Production desktop (X11, xrdp) |
 | `symon-image-frontend-test` | `symon-alien` | The production image plus root login for automated tests |
-| `symon-image-frontend-dev` | `symon-alien` | Development |
+| `symon-image-frontend-dev` | `symon-alien` | For use with the extensible SDK |
 
 Backend and frontend images refuse to build for the wrong machine. Yocto's own
 `core-image-*` images also build and boot on both machines.
@@ -94,45 +94,53 @@ The tests are Yocto's `ping`, `ssh`, `systemd` and `uki` plus
 `meta-symon/lib/oeqa/runtime/cases/symon.py`: read-only root, the `/data`
 partition and the persistent SSH host keys.
 
-## SDKs for application development
+## Development with the extensible SDK
 
-All SDKs come from a `-dev` image, so they match what is on the device.
+Images hold only what runs on the machine. Compilers, headers and the libraries
+applications are written against come from Yocto's extensible SDK, in two lanes.
 
-| SDK | Runs on | Build |
-|---|---|---|
-| Standard | Linux | `bitbake symon-image-backend-dev -c populate_sdk` |
-| Extensible (`devtool`) | Linux | `bitbake symon-image-backend-dev -c populate_sdk_ext` |
-| Windows | Windows | `SDKMACHINE=x86_64-mingw32 bitbake symon-image-backend-dev -c populate_sdk` |
-| Darwin | macOS | A separate build directory, see below |
-
-Use `symon-image-frontend-dev` with `MACHINE=symon-alien` for the frontend. The SDKs
-land in `build/tmp/deploy/sdk/`. Each one holds a cross-compiler for the target and
-the image's headers and libraries, including Python with the OpenAI and Anthropic
-client libraries.
-
-The standard SDK installs from a `.sh` file; `source` its `environment-setup-*`
-script to get `CC`, `CXX`, `PKG_CONFIG` and the sysroot. The extensible SDK adds:
+Lane 1, the factory, on the Arch host: build a `-dev` image, the SDK that matches
+it, and the libraries the SDK offers.
 
 ```bash
-devtool modify <recipe>
+bitbake symon-image-backend-dev
+bitbake symon-image-backend-dev -c populate_sdk_ext
+bitbake python3-openai python3-anthropic
+```
+
+Use `symon-image-frontend-dev` with `MACHINE=symon-alien` for the frontend. The
+installer lands in `build/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
+(`SDK_EXT_TYPE` in the distro): the cross-compiler, `devtool` and these layers,
+with everything else fetched prebuilt from this build's `sstate-cache` folder.
+Installed on the build host it finds that folder by its path. For another
+machine, serve the folder over HTTP and set `SYMON_SDK_SSTATE` in `local.conf`
+before building the SDK.
+
+Lane 2, daily development, inside the installed SDK with the `-dev` image running
+on the machine:
+
+```bash
+devtool sdk-install python3 python3-openai python3-anthropic
+devtool add <name> <source>            # or: devtool modify <recipe>
 devtool build <recipe>
-devtool deploy-target <recipe> root@<target-ip>
+devtool deploy-target -P 22222 <recipe> root@<target-ip>
 devtool finish <recipe> <path-to>/meta-symon
 ```
 
-The Darwin SDK needs `meta-darwin`, which patches the compilers, so it gets its own
-build directory and shares nothing with the normal one. It also downloads Apple's
-macOS SDK, which is covered by the Xcode license.
+`devtool sdk-install` adds a library to the SDK from the prebuilt results, and
+with `-s` builds one it cannot find. An application names the libraries it needs
+at run time in its recipe's `RDEPENDS`, and an image that gets the application
+gets them with it.
 
-```bash
-TEMPLATECONF=$PWD/meta-symon/conf/templates/sdk-darwin source layers/openembedded-core/oe-init-build-env build-sdk-darwin
-bitbake symon-image-backend-dev -c populate_sdk
-```
+Images built inside the SDK are not signed for Secure Boot and have no WireGuard
+config, because settings that are file paths are not copied into it. The images
+for the machines come from lane 1.
 
 ## Still to write
 
 - The backend engine: ExLlamaV3, TabbyAPI and PyTorch with CUDA, with weight and KV cache
   quantization settings, plus the NVIDIA open driver and CUDA for `symon-msi`.
+- The Windows and Darwin SDKs for the extensible SDK.
 - The MinIO server for the frontend (meta-oe only has the MinIO client).
 - SonicDE recipes and Radeon acceleration (mesa `radeonsi`) for the desktop.
 
@@ -141,3 +149,4 @@ bitbake symon-image-backend-dev -c populate_sdk
 The login password hash, the Secure Boot keys and the WireGuard config (it holds a
 private key) are named in `build/conf/local.conf` and read from your own files at
 build time. An image built with them contains them, so keep such images private.
+The SDK installer carries the password hash line as well.

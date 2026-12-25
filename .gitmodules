@@ -34,15 +34,3 @@
 	path = layers/meta-secure-core
 	url = https://github.com/Wind-River/meta-secure-core.git
 	branch = wrynose
-[submodule "layers/meta-mingw"]
-	path = layers/meta-mingw
-	url = https://git.yoctoproject.org/meta-mingw
-	branch = wrynose
-[submodule "layers/meta-darwin"]
-	path = layers/meta-darwin
-	url = https://git.yoctoproject.org/meta-darwin
-	branch = master
-[submodule "layers/meta-clang"]
-	path = layers/meta-clang
-	url = https://github.com/kraj/meta-clang.git
-	branch = wrynose

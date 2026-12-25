@@ -4,17 +4,17 @@ Pick the machine with MACHINE= (symon-msi is the default):
     symon-image-minimal          any machine, including qemux86-64
     symon-image-backend          symon-msi     production, read-only
     symon-image-backend-test     symon-msi     automated tests
-    symon-image-backend-dev      symon-msi     development
+    symon-image-backend-dev      symon-msi     for the extensible SDK
     symon-image-frontend         symon-alien   production desktop
     symon-image-frontend-test    symon-alien   automated tests
-    symon-image-frontend-dev     symon-alien   development
+    symon-image-frontend-dev     symon-alien   for the extensible SDK
 
     bitbake symon-image-backend
     MACHINE=symon-alien bitbake symon-image-frontend
     MACHINE=qemux86-64 bitbake symon-image-minimal -c testimage
 
-SDKs, from a -dev image:
+Extensible SDK, from a -dev image, and the libraries it offers (development
+happens there, not on images):
 
-    bitbake symon-image-backend-dev -c populate_sdk
     bitbake symon-image-backend-dev -c populate_sdk_ext
-    SDKMACHINE=x86_64-mingw32 bitbake symon-image-backend-dev -c populate_sdk
+    bitbake python3-openai python3-anthropic

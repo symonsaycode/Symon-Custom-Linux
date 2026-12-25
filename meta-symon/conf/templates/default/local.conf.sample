@@ -20,6 +20,11 @@ PACKAGE_CLASSES ?= "package_ipk"
 # tunnel name.
 #SYMON_WIREGUARD_CONF = "/path/to/wg_client.conf"
 
+# The extensible SDK fetches prebuilt results from this build's sstate-cache
+# folder. Installed on another machine it needs that folder's address instead,
+# for example from 'python3 -m http.server 8000 -d sstate-cache'.
+#SYMON_SDK_SSTATE = "http://<build-host>:8000/PATH;downloadfilename=PATH"
+
 # Sizes of the data partitions.
 #SYMON_DATA_SIZE = "64G"
 #SYMON_HOME_SIZE = "16G"

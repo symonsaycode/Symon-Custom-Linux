@@ -19,7 +19,6 @@ BBLAYERS ?= " \
   ##OEROOT##/../meta-intel \
   ##OEROOT##/../meta-secure-core/meta-signing-key \
   ##OEROOT##/../meta-secure-core/meta-tpm2 \
-  ##OEROOT##/../meta-mingw \
   ##OEROOT##/../../meta-symon-distro \
   ##OEROOT##/../../meta-symon-bsp \
   ##OEROOT##/../../meta-symon \

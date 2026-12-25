@@ -18,5 +18,4 @@ IMAGE_INSTALL:append = " \
     packagegroup-symon-net \
     packagegroup-symon-storage \
     packagegroup-symon-tools \
-    packagegroup-symon-clients \
 "

@@ -3,7 +3,7 @@ LICENSE = "MIT"
 
 inherit packagegroup
 
-PACKAGES = "${PN}-remote ${PN}-desktop ${PN}-net ${PN}-storage ${PN}-tools ${PN}-clients"
+PACKAGES = "${PN}-remote ${PN}-desktop ${PN}-net ${PN}-storage ${PN}-tools"
 
 RDEPENDS:${PN}-remote = "openssh wireguard-tools nftables"
 
@@ -29,5 +29,3 @@ RDEPENDS:${PN}-tools = " \
     usbutils usbmuxd bolt gpm libfido2 libusb-compat pcsc-lite tpm2-tools tpm2-tss \
     testdisk ddrescue terminus-font-consolefonts git python3 unzip zstd lz4 \
 "
-
-RDEPENDS:${PN}-clients = "python3 python3-openai python3-anthropic"
