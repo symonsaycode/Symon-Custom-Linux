@@ -57,16 +57,16 @@ merged). Pull first: the MSI may have fixed the same thing. Then merge it into `
 - Pair technical terms with a plain-language equivalent. Name the file to edit rather than
   handing him a sed command. Give commands one at a time when he is typing them.
 
-Secrets stay out of the repo and out of chat: login password hash, Secure Boot keys, WireGuard
-config, MinIO credentials. `local.conf` names the first three.
+- Passwords, Secure Boot keys, WireGuard configs and MinIO credentials never go in `local.conf`,
+  in the repo or in chat. How they get onto a machine is not decided: ask, do not invent a way.
+- Images stay small. Do not worry about disks or disk space; Garrett does a lot of testing in
+  QEMU himself before anything is written to a disk.
+- This machine is the face of the engine: people use the engine on the MSI through it.
 
 ## Careful
 
-- This machine is both the build host and the target. Writing a `.wic` image erases the whole
-  disk. Have Garrett name the disk before any write; never the one Arch runs from.
-- Without a login user in `local.conf`, nobody can log in to the production image.
-- `/home` is a fixed 16 GB and MinIO 64 GB by default (`SYMON_HOME_SIZE`, `SYMON_MINIO_SIZE`).
-  Ask him for the real sizes before the image he keeps.
+- Do not write an image to any disk and do not plan for one. Garrett starts that step himself.
+- Production images have no login yet. Test with `symon-image-frontend-test`.
 
 ## State
 
