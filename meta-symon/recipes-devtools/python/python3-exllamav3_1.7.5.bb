@@ -47,8 +47,8 @@ do_install() {
         ${D}${datadir}/exllamav3
 }
 
-# Programs for converting, optimizing and testing models. The ones that need
-# Hugging Face's "datasets" do not start: there is no recipe for that library.
+# Programs for converting, optimizing and testing models. Some of the tests do not
+# start: datasets, transformers, formatron and human_eval have no recipe.
 PACKAGES =+ "${PN}-tools"
 FILES:${PN}-tools = "${datadir}/exllamav3"
 RDEPENDS:${PN}-tools = "${PN} python3-requests python3-tabulate"

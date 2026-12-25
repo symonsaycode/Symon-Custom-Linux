@@ -9,7 +9,7 @@ access and MinIO storage on its own partition). Upstream layers are never edited
 | Layer | Holds |
 |---|---|
 | `meta-symon-distro` | The `symon` distro, shared by every system: systemd, PAM, polkit, sudo for the `wheel` group, SSH on port 22222, and `packagegroup-symon-base` (Arch's `base` without pacman) |
-| `meta-symon-bsp` | The two machines: kernel settings, boot chain, CPU microcode, firmware and disk layouts |
+| `meta-symon-bsp` | The two machines: kernel settings, boot chain, CPU microcode, firmware, disk layouts, and NVIDIA's driver and CUDA for the MSI |
 | `meta-symon` | Images, package groups, tests and the Symon software |
 | `layers/` | Upstream layers, pinned as submodules |
 
@@ -41,6 +41,7 @@ than these two machines need until `lspci -nnk` from both is checked in.
 | `symon-image-backend` | `symon-msi` | Production engine. Read-only root filesystem |
 | `symon-image-backend-test` | `symon-msi` | Backend with root login for automated tests, without the named login user |
 | `symon-image-backend-dev` | `symon-msi` | For use with the extensible SDK: writable, root login for `devtool deploy-target`, debugger and profiler |
+| `symon-image-backend-research` | `symon-msi` | Backend plus ExLlamaV3's tools to convert and test models, and llmfit. Not for production |
 | `symon-image-frontend` | `symon-alien` | Production desktop (X11, xrdp) |
 | `symon-image-frontend-test` | `symon-alien` | Frontend with root login for automated tests, without the named login user |
 | `symon-image-frontend-dev` | `symon-alien` | For use with the extensible SDK |
@@ -51,6 +52,44 @@ Backend and frontend images refuse to build for the wrong machine. Yocto's own
 On the read-only backend nothing outside `/data` survives a reboot: `/var/lib` and
 the other state folders are fresh copies in RAM at every boot. SSH host keys are
 kept in `/data/ssh` so the machine keeps its identity.
+
+## The engine (backend)
+
+TabbyAPI answers on `http://127.0.0.1:5000/v1` in the format of OpenAI's API, to the
+model name `symon`. ExLlamaV3 runs the model on the graphics card, with PyTorch and
+CUDA underneath. All of it is compiled by bitbake from the Symoneural forks at fixed
+commits, except NVIDIA's CUDA and Triton (a compiler for GPU code), which are prebuilt.
+The backend image only builds once you accept NVIDIA's licenses, by uncommenting
+`LICENSE_FLAGS_ACCEPTED` in `build/conf/local.conf`.
+
+The service `symon-tabbyapi` starts at boot when `/data/models` holds a model. Its
+settings, keys, logs and caches are in `/data/tabbyapi`. The first start of a model
+takes longer, because its GPU code is generated then and kept there.
+
+| Preset | Model folder in `/data/models` | Context | KV cache | Drafts with |
+|---|---|---|---|---|
+| `smart` (default) | `Qwen3.8-27B-exl3@SCP_3.00bpw` | 65,536 | 8-bit | MTP |
+| `long` | `Qwen3.5-9B-exl3@6.00bpw` | 262,144 | 8-bit | n-gram |
+| `sharp` | `Qwen3.8-27B-exl3@SCP_4.00bpw` | 24,576 | 6-bit | MTP |
+| `small` | `Qwen3-8B-exl3@4.0bpw` | 32,768 | 8-bit | n-gram |
+
+The models are `turboderp`'s on Hugging Face; the part after `@` is the branch. Nothing
+downloads them on the machine: copy the folder to `/data/models`. To change preset:
+
+```bash
+sudo ln -sfn /usr/share/symon-tabbyapi/presets/long.yml /data/tabbyapi/config.yml
+sudo systemctl restart symon-tabbyapi
+```
+
+`config.yml` can also be a file of your own. The API keys are in
+`/data/tabbyapi/api_tokens.yml`, made at the first start.
+
+Only the MSI itself can connect. To let another machine in, name the address to listen
+on, for example that of the WireGuard tunnel, in `/data/tabbyapi/environment`:
+
+```
+TABBY_NETWORK_HOST=<address>
+```
 
 ## Build (on the Arch host)
 
@@ -102,9 +141,11 @@ TEST_SERVER_IP = "<build-host-ip>"
 
 One test reboots the machine to see that it keeps its SSH host keys.
 
-The tests are Yocto's `ping`, `ssh`, `systemd` and `uki` plus
-`meta-symon/lib/oeqa/runtime/cases/symon.py`: read-only root, the `/data`
-partition and the persistent SSH host keys.
+The tests are Yocto's `ping`, `ssh`, `systemd` and `uki` plus two in
+`meta-symon/lib/oeqa/runtime/cases/`: `symon.py` (read-only root, the `/data`
+partition and the persistent SSH host keys) and, on the backend, `engine.py` (the
+graphics card, PyTorch, a chat and a long prompt). The last two need the model of the
+active preset in `/data/models`.
 
 ## Development with the extensible SDK
 
@@ -174,8 +215,6 @@ and have no WireGuard config. The images for the machines come from lane 1.
 
 ## Still to write
 
-- The backend engine: ExLlamaV3, TabbyAPI and PyTorch with CUDA, with weight and KV cache
-  quantization settings, plus the NVIDIA open driver and CUDA for `symon-msi`.
 - The Windows and Darwin SDKs for the extensible SDK.
 - The MinIO server for the frontend (meta-oe only has the MinIO client).
 - SonicDE recipes and Radeon acceleration (mesa `radeonsi`) for the desktop.
