@@ -78,6 +78,9 @@ other images, including the initramfs.
 Images land in `build/tmp/deploy/images/<machine>/` as `.wic.zst` with a `.wic.bmap`.
 Each one is a whole disk: `bmaptool copy <image>.wic.zst /dev/sdX` replaces
 everything on that disk, so give Symon a disk of its own and never the Windows one.
+Boot with only one disk containing a Symon root filesystem attached: both
+layouts and copies of an image use the same `symon-root` label, so another such
+disk could be mounted as root.
 
 ## Testing
 
@@ -96,6 +99,9 @@ TEST_TARGET = "simpleremote"
 TEST_TARGET_IP = "<machine-ip>:22222"
 TEST_SERVER_IP = "<build-host-ip>"
 ```
+
+Always set `TEST_TARGET_IP` for `simpleremote`: if omitted, the current default
+is `192.168.7.2:22222`, and the tests could connect to or reboot another device.
 
 The tests are Yocto's `ping`, `ssh`, `systemd` and `uki` plus
 `meta-symon/lib/oeqa/runtime/cases/symon.py`: read-only root, the `/data`
