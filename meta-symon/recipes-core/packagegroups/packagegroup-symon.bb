@@ -1,6 +1,10 @@
 SUMMARY = "SyMoNeuRaL server package groups"
 LICENSE = "MIT"
 
+# Yocto renames some of these libraries at build time (libfido2 becomes libfido2-1).
+# A group may only name those if it is not marked as fit for every CPU.
+PACKAGE_ARCH = "${TUNE_PKGARCH}"
+
 inherit packagegroup
 
 # Building any image builds what every list in this recipe names, whether the
