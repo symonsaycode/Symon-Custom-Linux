@@ -5,6 +5,8 @@ LICENSE = "MIT"
 
 inherit symon-image
 
+IMAGE_CLASSES:append:pn-symon-image-backend = " extrausers"
+
 COMPATIBLE_MACHINE = "symon-msi"
 
 IMAGE_FEATURES += "read-only-rootfs"
