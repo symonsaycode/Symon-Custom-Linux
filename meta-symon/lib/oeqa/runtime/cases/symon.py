@@ -35,8 +35,11 @@ class SymonTest(OERuntimeTestCase):
     @OETestDepends(['ssh.SSHTest.test_ssh'])
     @skipIfNotInDataVar('IMAGE_FEATURES', 'read-only-rootfs', 'The root filesystem of this image is writable')
     def test_root_read_only(self):
-        status, output = self.target.run('touch /symon-test')
-        self.assertNotEqual(status, 0, 'The root filesystem accepted a write')
+        status, output = self.target.run(
+            """awk '$2 == "/" { options = $4; found = 1 } END { if (!found) exit 1; print options }' /proc/mounts"""
+        )
+        self.assertEqual(status, 0, output)
+        self.assertIn('ro', output.strip().split(','), 'The root filesystem is not mounted read-only')
 
     @OETestDepends(['ssh.SSHTest.test_ssh'])
     @skipIfNotMachine('symon-msi', 'Only the backend has a /data partition')

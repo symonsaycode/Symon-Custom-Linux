@@ -61,7 +61,9 @@ TEMPLATECONF=$PWD/meta-symon/conf/templates/default source layers/openembedded-c
 ```
 
 Edit `build/conf/local.conf` first: it names the login user, and optionally the
-Secure Boot keys and a WireGuard config. Then:
+Secure Boot keys and production WireGuard configs scoped to the production
+images. Remove any existing unscoped `SYMON_WIREGUARD_CONF` assignment, since it
+still applies to every image. The config filename becomes the tunnel name. Then:
 
 ```bash
 bitbake symon-image-backend                         # MSI (the default machine)
@@ -119,7 +121,11 @@ installer lands in `build/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
 with everything else fetched prebuilt from this build's `sstate-cache` folder.
 Installed on the build host it finds that folder by its path. For another
 machine, serve the folder over HTTPS with a trusted certificate and set
-`SYMON_SDK_SSTATE` in `local.conf` before building the SDK.
+`SYMON_SDK_SSTATE` in `local.conf` before building the SDK. Restrict mirror
+access to recipients authorized to receive production credentials: `.siginfo`
+files in the shared cache can contain the login password hash, so HTTPS alone
+does not protect it from mirror users. Alternatively, publish a separate cache
+built without production credentials.
 
 Lane 2, daily development, inside the installed SDK with the `-dev` image running
 on the machine:
@@ -160,9 +166,11 @@ for the machines come from lane 1.
 
 ## Kept out of this repo
 
-The login password hash, the Secure Boot keys and the WireGuard config (it holds a
-private key) are named in `build/conf/local.conf` and read from your own files at
-build time. An image built with them contains them, so keep such images private.
-The SDK installer does not carry any of them. Image and SDK `.testdata.json`
+The login password hash, the Secure Boot keys and the WireGuard configs (which
+hold private keys) are named in `build/conf/local.conf` and read from your own
+files at build time. An image built with them contains them, so keep such images
+private. Keep production WireGuard keys off `-dev` and `-test` images, which
+allow passwordless root SSH; use separate credentials for any bench tunnel. The
+SDK installer does not carry any of them. Image and SDK `.testdata.json`
 sidecars can contain the login password hash; keep build and deployment artifacts
 private too.

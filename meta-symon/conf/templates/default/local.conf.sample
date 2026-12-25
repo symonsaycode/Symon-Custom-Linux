@@ -19,13 +19,20 @@ PACKAGE_CLASSES ?= "package_ipk"
 #UKI_SB_KEY = "/path/to/db.key"
 #UKI_SB_CERT = "/path/to/db.pem"
 
-# WireGuard tunnel to build in and bring up at boot. The file name becomes the
-# tunnel name.
-#SYMON_WIREGUARD_CONF = "/path/to/wg_client.conf"
+# Production WireGuard tunnels. Scope each config to its production image;
+# never reuse these keys for -dev or -test images, which allow passwordless
+# root SSH. If a bench tunnel is needed, use separate bench credentials.
+# The config filename becomes the tunnel name. Remove any existing unscoped
+# SYMON_WIREGUARD_CONF assignment; it still applies to every image.
+#SYMON_WIREGUARD_CONF:pn-symon-image-backend = "/path/to/wg_backend.conf"
+#SYMON_WIREGUARD_CONF:pn-symon-image-frontend = "/path/to/wg_frontend.conf"
 
 # The extensible SDK fetches prebuilt results from this build's sstate-cache
 # folder. Installed on another machine it needs that folder's address instead,
-# served over HTTPS with a trusted certificate.
+# served over HTTPS with a trusted certificate and access restricted to people
+# authorized to receive production credentials: its .siginfo files can contain
+# the login password hash. Alternatively, publish a separate cache built
+# without production credentials.
 #SYMON_SDK_SSTATE = "https://<trusted-build-host>/PATH;downloadfilename=PATH"
 
 # Sizes of the data partitions.
