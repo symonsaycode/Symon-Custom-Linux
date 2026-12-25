@@ -2,13 +2,27 @@ MACHINE ??= "symon-msi"
 DISTRO ?= "symon"
 PACKAGE_CLASSES ?= "package_ipk"
 
-# Secure Boot signing. Keys stay outside this repo.
-#UKI_SB_KEY = "/path/to/db.key"
-#UKI_SB_CERT = "/path/to/db.crt"
+# Everything below stays on this computer and out of the repo.
 
-# Login user. Put the password hash here, never in the repo
-# (make one with: openssl passwd -6).
+# Login user for the production and development images: without one, nobody
+# can log in to them. The wheel group may use sudo. Make the password hash with
+# 'openssl passwd -6' and put a backslash before every $ in it.
 #IMAGE_CLASSES += "extrausers"
-#EXTRA_USERS_PARAMS = "useradd -p '<hash>' google;"
+#EXTRA_USERS_PARAMS = "useradd -G wheel -p '<hash>' <name>;"
+
+# Secure Boot: sign the boot loader and the unified kernel image with the keys
+# enrolled on the target machine. sbctl keeps them in /var/lib/sbctl/keys/db
+# (db.key and db.pem); copy them somewhere only you can read.
+#UKI_SB_KEY = "/path/to/db.key"
+#UKI_SB_CERT = "/path/to/db.pem"
+
+# WireGuard tunnel to build in and bring up at boot. The file name becomes the
+# tunnel name.
+#SYMON_WIREGUARD_CONF = "/path/to/wg_client.conf"
+
+# Sizes of the data partitions.
+#SYMON_DATA_SIZE = "64G"
+#SYMON_HOME_SIZE = "16G"
+#SYMON_MINIO_SIZE = "64G"
 
 CONF_VERSION = "2"

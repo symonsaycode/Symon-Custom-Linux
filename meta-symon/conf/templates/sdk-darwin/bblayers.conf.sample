@@ -1,0 +1,27 @@
+POKY_BBLAYERS_CONF_VERSION = "2"
+
+BBPATH = "${TOPDIR}"
+BBFILES ?= ""
+
+BBLAYERS ?= " \
+  ##OEROOT##/meta \
+  ##OEROOT##/../meta-yocto/meta-poky \
+  ##OEROOT##/../meta-yocto/meta-yocto-bsp \
+  ##OEROOT##/../meta-openembedded/meta-oe \
+  ##OEROOT##/../meta-openembedded/meta-python \
+  ##OEROOT##/../meta-openembedded/meta-networking \
+  ##OEROOT##/../meta-openembedded/meta-filesystems \
+  ##OEROOT##/../meta-openembedded/meta-multimedia \
+  ##OEROOT##/../meta-openembedded/meta-perl \
+  ##OEROOT##/../meta-qt6 \
+  ##OEROOT##/../meta-kf6 \
+  ##OEROOT##/../meta-kde \
+  ##OEROOT##/../meta-intel \
+  ##OEROOT##/../meta-secure-core/meta-signing-key \
+  ##OEROOT##/../meta-secure-core/meta-tpm2 \
+  ##OEROOT##/../meta-clang \
+  ##OEROOT##/../meta-darwin \
+  ##OEROOT##/../../meta-symon-distro \
+  ##OEROOT##/../../meta-symon-bsp \
+  ##OEROOT##/../../meta-symon \
+  "

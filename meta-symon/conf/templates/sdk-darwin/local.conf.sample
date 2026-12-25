@@ -1,0 +1,8 @@
+MACHINE ??= "symon-msi"
+DISTRO ?= "symon"
+PACKAGE_CLASSES ?= "package_ipk"
+
+# SDK that runs on macOS: arm64-darwin (Apple silicon) or x86_64-darwin (Intel).
+SDKMACHINE ?= "arm64-darwin"
+
+CONF_VERSION = "2"
