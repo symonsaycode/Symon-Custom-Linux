@@ -1,0 +1,6 @@
+# MSI backend: EFI system partition, root, and /data for models, keys and caches.
+# The root label is also in UKI_CMDLINE (conf/machine/include/symon-common.inc).
+bootloader --ptable gpt --timeout=5
+part /boot --source bootimg_efi --sourceparams="loader=${EFI_PROVIDER},install-kernel-into-boot-dir=false" --label boot --active --align 1024 --use-uuid --part-name="ESP" --part-type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B --fixed-size 1G
+part / --source rootfs --fstype=ext4 --label symon-root --align 1024 --exclude-path boot/
+part /data --fstype=ext4 --label symon-data --use-label --align 1024 --size ${SYMON_DATA_SIZE}
