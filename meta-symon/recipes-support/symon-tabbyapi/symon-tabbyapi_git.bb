@@ -4,7 +4,7 @@ API. Models, keys, logs and caches live on /data."
 HOMEPAGE = "https://github.com/theroyallab/tabbyAPI"
 
 # BSD-3-Clause and MIT are for the scripts of its web page, which is turned off.
-LICENSE = "AGPL-3.0-only & BSD-3-Clause & MIT"
+LICENSE = "AGPL-3.0-only AND BSD-3-Clause AND MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=4ae09d45eac4aa08d013b5f2e01c67f6 \
                     file://endpoints/ui/static/vendor/highlight.js/LICENSE.txt;md5=1536cfb4c71fcc69423296231a64c1c4 \
                     file://endpoints/ui/static/vendor/katex/LICENSE.txt;md5=aa356cc4a1df93251b78a56725761e3f \

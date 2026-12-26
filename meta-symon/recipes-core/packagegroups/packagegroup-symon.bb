@@ -20,7 +20,7 @@ RDEPENDS:${PN}-net = " \
 
 RDEPENDS:${PN}-storage = " \
     btrfs-tools cryptsetup dosfstools e2fsprogs exfatprogs f2fs-tools fatresize \
-    gptfdisk hdparm lsscsi lvm2 mdadm mmc-utils mtools nbd-client nbd-server nfs-utils \
+    hdparm lsscsi lvm2 mdadm mmc-utils mtools nbd-client nbd-server nfs-utils \
     nilfs-utils ntfs-3g-ntfsprogs nvme-cli iscsi-initiator-utils parted sdparm \
     sg3-utils smartmontools squashfs-tools xfsprogs \
 "

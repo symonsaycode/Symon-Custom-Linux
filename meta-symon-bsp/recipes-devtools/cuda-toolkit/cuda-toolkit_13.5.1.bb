@@ -7,7 +7,7 @@ SECTION = "devel"
 
 # NVIDIA's license has to be accepted in local.conf. The open-source licenses
 # are for cccl, the C++ headers (Thrust, CUB, libcu++).
-LICENSE = "Proprietary & Apache-2.0-with-LLVM-exception & Apache-2.0 & BSD-3-Clause & BSD-2-Clause & BSL-1.0 & (MIT | NCSA)"
+LICENSE = "LicenseRef-Proprietary AND Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0 AND (MIT OR NCSA)"
 LICENSE_FLAGS = "nvidia-cuda"
 LIC_FILES_CHKSUM = "file://cuda_nvcc-linux-x86_64-13.5.79-archive/LICENSE;md5=1a0943a7dbf4b4b0ec9510009d5180eb \
                     file://cccl-linux-x86_64-13.3.5.0.6-archive/LICENSE;md5=ec8653f47592a53a19803d8526d8dadc"

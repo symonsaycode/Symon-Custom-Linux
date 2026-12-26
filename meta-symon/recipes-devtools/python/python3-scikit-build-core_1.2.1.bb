@@ -1,4 +1,4 @@
-# PyTorch needs 1.2 or newer; meta-python has 0.12.2. This is meta-python's
+# PyTorch needs 1.2 or newer; meta-python has 1.0.3. This is meta-python's
 # recipe with its two patches moved to the new version.
 SUMMARY = "Build backend for CMake based projects"
 HOMEPAGE = "https://github.com/scikit-build/scikit-build-core"
@@ -6,7 +6,6 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3b4e748e5f102e31c9390dcd6fa66f09"
 
 PYPI_PACKAGE = "scikit_build_core"
-UPSTREAM_CHECK_PYPI_PACKAGE = "${PYPI_PACKAGE}"
 
 DEPENDS = "python3-hatch-vcs-native"
 

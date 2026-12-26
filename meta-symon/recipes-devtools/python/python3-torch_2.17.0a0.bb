@@ -5,7 +5,7 @@ HOMEPAGE = "https://pytorch.org/"
 
 # PyTorch is BSD-3-Clause. The others are for the projects in third_party that
 # become part of its libraries.
-LICENSE = "BSD-3-Clause & Apache-2.0 & BSD-2-Clause & BSL-1.0 & MIT"
+LICENSE = "BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause AND BSL-1.0 AND MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=b762eec118abf537112d12521c7965fd"
 
 SRC_URI = "gitsm://github.com/symoneural/symon-pytorch.git;protocol=https;branch=main"

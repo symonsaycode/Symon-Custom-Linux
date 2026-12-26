@@ -7,7 +7,7 @@ SECTION = "kernel"
 
 # The kernel modules are MIT or GPL-2.0; the libraries, tools and firmware are
 # under NVIDIA's license, which has to be accepted in local.conf.
-LICENSE = "MIT & Proprietary"
+LICENSE = "MIT AND LicenseRef-Proprietary"
 LICENSE_FLAGS = "nvidia-driver"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=92aa2e2af6aa0bcba1c3fe49da021937 \
                     file://kernel-open/nvidia/nv.c;endline=22;md5=fec14eec4c8f5a6fc03357f6bce10104"
@@ -21,6 +21,10 @@ S = "${UNPACKDIR}/${BP}"
 B = "${S}/kernel-open"
 
 inherit module
+
+# module.bbclass leaves out the C library, as kernel modules do not use it. The
+# driver's own libraries and programs do, and packaging has to find it for them.
+DEPENDS += "virtual/compilerlibs virtual/libc"
 
 COMPATIBLE_HOST = "x86_64.*-linux"
 

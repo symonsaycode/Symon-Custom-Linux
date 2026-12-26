@@ -5,7 +5,7 @@ HOMEPAGE = "https://triton-lang.org/"
 SECTION = "devel/python"
 
 # Triton is MIT. NVIDIA's assembler (ptxas) comes with it, under NVIDIA's license.
-LICENSE = "MIT & Proprietary"
+LICENSE = "MIT AND LicenseRef-Proprietary"
 LICENSE_FLAGS = "nvidia-cuda"
 LIC_FILES_CHKSUM = "file://triton-${PV}.dist-info/licenses/LICENSE;md5=048160ce07d177648e699b6f41a72b9a"
 

@@ -1,7 +1,7 @@
 SUMMARY = "Compact storage for large sets of strings"
 HOMEPAGE = "https://github.com/pytries/marisa-trie"
 # The second license is for the C++ library inside.
-LICENSE = "MIT & (BSD-2-Clause | LGPL-2.1-or-later)"
+LICENSE = "MIT AND (BSD-2-Clause OR LGPL-2.1-or-later)"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3a7129756b49d24acad0a6ca6bcca0f4 \
                     file://marisa-trie/COPYING.md;md5=e759fcb612bd54a9ec6984d95014742b"
 
