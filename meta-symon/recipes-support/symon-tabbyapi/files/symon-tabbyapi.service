@@ -1,0 +1,31 @@
+[Unit]
+Description=Language model server (TabbyAPI with ExLlamaV3)
+After=network.target
+RequiresMountsFor=/data
+# Without a model there is nothing to serve.
+ConditionDirectoryNotEmpty=/data/models
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+
+[Service]
+User=tabbyapi
+UMask=0077
+# Keys, logs and caches end up here. TabbyAPI reads its settings from config.yml.
+WorkingDirectory=/data/tabbyapi
+Environment=TRITON_CACHE_DIR=/data/tabbyapi/triton TRITON_LIBCUDA_PATH=@libdir@
+Environment=HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1
+# Optional settings for this machine, for example TABBY_NETWORK_HOST=<address>.
+EnvironmentFile=-/data/tabbyapi/environment
+ExecStart=@bindir@/python3 @datadir@/symon-tabbyapi/main.py
+# TabbyAPI also ends normally when it cannot use its network address yet.
+Restart=always
+RestartSec=10
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/data/tabbyapi
+
+[Install]
+WantedBy=multi-user.target

@@ -5,6 +5,10 @@ PACKAGE_CLASSES ?= "package_ipk"
 # Settings only. Passwords, Secure Boot keys and WireGuard configs never go in
 # this file.
 
+# The backend engine needs NVIDIA's driver and CUDA, which come under NVIDIA's
+# own licenses (the LICENSE file in each download). Uncomment to accept them.
+#LICENSE_FLAGS_ACCEPTED += "nvidia-driver nvidia-cuda"
+
 # The extensible SDK fetches prebuilt results from this build's sstate-cache
 # folder. Installed on another machine it needs that folder's address instead,
 # served over HTTPS with a trusted certificate.

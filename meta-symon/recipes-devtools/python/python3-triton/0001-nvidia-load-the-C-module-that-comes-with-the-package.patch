@@ -1,0 +1,36 @@
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 02:00:00 -0500
+Subject: [PATCH] nvidia: load the C module that comes with the package
+
+Triton compiles driver.c with gcc the first time it runs. The recipe compiles
+it instead, so the image needs no compiler and no Python headers.
+
+Upstream-Status: Inappropriate [oe specific]
+Signed-off-by: Claude <noreply@anthropic.com>
+---
+--- a/triton/backends/nvidia/driver.py
++++ b/triton/backends/nvidia/driver.py
+@@ -7,7 +7,6 @@
+ from triton import knobs
+ from triton._C.libtriton.gsan_testing import PER_DEVICE_STATE_STRIDE_BYTES as GSAN_PER_DEVICE_STATE_STRIDE
+ from triton._instrumentation import is_enabled
+-from triton.runtime.build import compile_module_from_file
+ from triton.runtime import _allocation
+ from triton.backends.compiler import GPUTarget
+ from triton.backends.driver import GPUDriver, decompose_descriptor, expand_signature, wrap_handle_tensordesc_impl
+@@ -99,13 +98,8 @@
+         return cls.instance
+ 
+     def __init__(self):
+-        mod = compile_module_from_file(
+-            src_path=os.path.join(dirname, "driver.c"),
+-            name="cuda_utils",
+-            library_dirs=library_dirs(),
+-            include_dirs=include_dirs,
+-            libraries=libraries,
+-        )
++        # Compiled from driver.c when the package was built.
++        from triton.backends.nvidia import cuda_utils as mod
+         global PyCUtensorMap
+         global PyKernelArg
+         global ARG_CONSTEXPR
