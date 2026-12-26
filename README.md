@@ -1,6 +1,6 @@
 # symon-custom-linux
 
-Yocto 6.0 ("Wrynose") build of the SyMoNeuRaL systems: the MSI backend (the
+Yocto 6.1 ("Blacksail") build of the SyMoNeuRaL systems: the MSI backend (the
 ExLlamaV3 long-context engine) and the Alienware frontend (desktop, remote
 access and MinIO storage on its own partition). Upstream layers are never edited.
 
@@ -12,6 +12,10 @@ access and MinIO storage on its own partition). Upstream layers are never edited
 | `meta-symon-bsp` | The two machines: kernel settings, boot chain, CPU microcode, firmware, disk layouts, and NVIDIA's driver and CUDA for the MSI |
 | `meta-symon` | Images, package groups, tests and the Symon software |
 | `layers/` | Upstream layers, pinned as submodules |
+
+`meta-kde` and `meta-kf6` have no release for Yocto 6.1 yet: they have no
+`blacksail` branch, and their `master` does not list 6.1 as supported. bitbake
+refuses to start, for either machine, until they do.
 
 ## Machines
 
