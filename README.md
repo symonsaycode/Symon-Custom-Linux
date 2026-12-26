@@ -1,0 +1,163 @@
+# symon-custom-linux
+
+Yocto 6.0 ("Wrynose") build of the SyMoNeuRaL systems: the MSI backend (the
+ExLlamaV3 long-context engine) and the Alienware frontend (desktop, remote
+access and MinIO storage on its own partition). Upstream layers are never edited.
+
+## Layers
+
+| Layer | Holds |
+|---|---|
+| `meta-symon-distro` | The `symon` distro, shared by every system: systemd, PAM, polkit, sudo for the `wheel` group, SSH on port 22222, and `packagegroup-symon-base` (Arch's `base` without pacman) |
+| `meta-symon-bsp` | The two machines: kernel settings, boot chain, CPU microcode, firmware and disk layouts |
+| `meta-symon` | Images, package groups, tests and the Symon software |
+| `layers/` | Upstream layers, pinned as submodules |
+
+## Machines
+
+| Machine | Hardware | Role | Disk layout |
+|---|---|---|---|
+| `symon-msi` | Ryzen 9 7900X, RTX 5070 Ti | Backend | boot, root, `/data` (models, keys, caches) |
+| `symon-alien` | i9-10900KF, Radeon R5 340 | Frontend | boot, root, `/home`, `/var/lib/minio` |
+| `qemux86-64` | Emulated | Testing | Yocto's default |
+
+Both machines boot through UEFI: systemd-boot starts one unified kernel image that
+holds the kernel, the initramfs, the kernel command line and the CPU microcode.
+Neither is signed for Secure Boot yet.
+
+The kernel is Yocto's generic PC kernel plus the fragments in
+`meta-symon-bsp/recipes-kernel/linux/files/symon-kmeta`: WireGuard, connection
+tracking, zram, newer Wi-Fi and Bluetooth adapters, TPM, Thunderbolt, more
+filesystems, the AMD platform drivers on the MSI and the Radeon drivers on the
+Alienware. The Wi-Fi list and the firmware (all of `linux-firmware`) are wider
+than these two machines need until `lspci -nnk` from both is checked in.
+
+## Images
+
+| Image | Machine | Use |
+|---|---|---|
+| `symon-image-minimal` | any | Bring-up and smoke tests: base system, network, SSH. Root logs in without a password |
+| `symon-image-backend` | `symon-msi` | Production engine. Read-only root filesystem |
+| `symon-image-backend-test` | `symon-msi` | Backend with root login for automated tests, without the named login user |
+| `symon-image-backend-dev` | `symon-msi` | For use with the extensible SDK: writable, root login for `devtool deploy-target`, debugger and profiler |
+| `symon-image-frontend` | `symon-alien` | Production desktop (X11, xrdp) |
+| `symon-image-frontend-test` | `symon-alien` | Frontend with root login for automated tests, without the named login user |
+| `symon-image-frontend-dev` | `symon-alien` | For use with the extensible SDK |
+
+Backend and frontend images refuse to build for the wrong machine. Yocto's own
+`core-image-*` images also build and boot on both machines.
+
+On the read-only backend nothing outside `/data` survives a reboot: `/var/lib` and
+the other state folders are fresh copies in RAM at every boot. SSH host keys are
+kept in `/data/ssh` so the machine keeps its identity.
+
+## Build (on the Arch host)
+
+```bash
+git clone --recurse-submodules https://github.com/symoneural/symon-custom-linux.git
+cd symon-custom-linux
+TEMPLATECONF=$PWD/meta-symon/conf/templates/default source layers/openembedded-core/oe-init-build-env build
+```
+
+```bash
+bitbake symon-image-backend                         # MSI (the default machine)
+MACHINE=symon-alien bitbake symon-image-frontend    # Alienware
+```
+
+The `-test`, `-dev` and minimal images have root without a password. The production
+images have no login yet, see "Secrets" below.
+
+Images land in `build/tmp/deploy/images/<machine>/` as `.wic.zst` with a `.wic.bmap`.
+Each one is a whole disk: `bmaptool copy <image>.wic.zst /dev/sdX` replaces
+everything on that disk, so give Symon a disk of its own and never the Windows one.
+Boot with only one disk containing a Symon root filesystem attached: both
+layouts and copies of an image use the same `symon-root` label, so another such
+disk could be mounted as root.
+
+## Testing
+
+In QEMU, on the build host:
+
+```bash
+MACHINE=qemux86-64 bitbake symon-image-minimal
+MACHINE=qemux86-64 bitbake symon-image-minimal -c testimage
+```
+
+On a real machine, write the `-test` image to it, boot it, add these three lines to
+`build/conf/local.conf`, then run `bitbake symon-image-backend-test -c testimage`:
+
+```
+TEST_TARGET = "simpleremote"
+TEST_TARGET_IP = "<machine-ip>:22222"
+TEST_SERVER_IP = "<build-host-ip>"
+```
+
+One test reboots the machine to see that it keeps its SSH host keys.
+
+The tests are Yocto's `ping`, `ssh`, `systemd` and `uki` plus
+`meta-symon/lib/oeqa/runtime/cases/symon.py`: read-only root, the `/data`
+partition and the persistent SSH host keys.
+
+## Development with the extensible SDK
+
+Images hold only what runs on the machine. Compilers, headers and the libraries
+applications are written against come from Yocto's extensible SDK, in two lanes.
+
+Lane 1, the factory, on the Arch host: build a `-dev` image, the SDK that matches
+it, and the libraries the SDK offers.
+
+```bash
+bitbake symon-image-backend-dev
+bitbake symon-image-backend-dev -c populate_sdk_ext
+bitbake python3-openai python3-anthropic
+```
+
+Use `symon-image-frontend-dev` with `MACHINE=symon-alien` for the frontend. The
+installer lands in `build/tmp/deploy/sdk/` as a `.sh` file. It is the small kind
+(`SDK_EXT_TYPE` in the distro): the cross-compiler, `devtool` and these layers,
+with everything else fetched prebuilt from this build's `sstate-cache` folder.
+Installed on the build host it finds that folder by its path. For another
+machine, serve the folder over HTTPS with a trusted certificate and set
+`SYMON_SDK_SSTATE` in `local.conf` before building the SDK.
+
+Lane 2, daily development, inside the installed SDK with the `-dev` image running
+on the machine:
+
+```bash
+devtool sdk-install python3 python3-openai python3-anthropic
+devtool add <name> <source>            # or: devtool modify <recipe>
+devtool build <recipe>
+devtool deploy-target -P 22222 <recipe> root@<target-ip>
+devtool finish <recipe> <path-to>/meta-symon
+```
+
+`devtool sdk-install` adds a library to the SDK's target sysroot from the prebuilt
+results, and with `-s` builds one it cannot find; it does not install packages
+on the target. `devtool deploy-target` copies the recipe's files to the target
+but does not install its `RDEPENDS`. Add required runtime packages to the
+development image before building it, for example in `build/conf/local.conf`:
+
+```
+IMAGE_INSTALL:append:pn-symon-image-backend-dev = " <runtime-package>"
+```
+
+Use `pn-symon-image-frontend-dev` for the frontend. Rebuild and boot/deploy that
+updated development image before using `devtool deploy-target`; packages added
+to `IMAGE_INSTALL` bring in their own `RDEPENDS`.
+
+The images for the machines come from lane 1.
+
+## Still to write
+
+- The backend engine: ExLlamaV3, TabbyAPI and PyTorch with CUDA, with weight and KV cache
+  quantization settings, plus the NVIDIA open driver and CUDA for `symon-msi`.
+- The Windows and Darwin SDKs for the extensible SDK.
+- The MinIO server for the frontend (meta-oe only has the MinIO client).
+- SonicDE recipes and Radeon acceleration (mesa `radeonsi`) for the desktop.
+
+## Secrets
+
+The login, the Secure Boot keys and the WireGuard configs (which hold private keys)
+are not in this repo and never go in `local.conf`. How they get onto a machine is not
+decided yet, so the production images have no login and are not signed. Test with the
+`-test` images in QEMU until then.

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+define KFEATURE_DESCRIPTION "SyMoNeuRaL PCs: drivers and filesystems the generic PC kernel lacks"
+define KFEATURE_COMPATIBILITY board
+
+include features/iwlwifi/iwlwifi.scc
+include features/bluetooth/bluetooth-usb.scc
+include features/zram/zram.scc
+include features/netfilter/netfilter.scc
+include features/nf_tables/nf_tables.scc
+include features/overlayfs/overlayfs.scc
+include features/tpm/tpm.scc
+include features/thunderbolt/thunderbolt.scc
+include features/iscsi/iscsi.scc
+include features/hugetlb/hugetlb.scc
+include features/transparent-hugepage/transparent-hugepage.scc
+include cfg/fs/exfat.scc
+include cfg/fs/squashfs.scc
+
+kconf hardware symon-pc.cfg
